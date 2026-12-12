@@ -2,7 +2,7 @@
 
 Standalone **Lean 4** formalizations, exact rational/integer certificates, and zero-float independent verifiers for verified mathematical bounds by Rahim Iqbal (`@abdulrahimiqbal`).
 
-Every bundle under [`examples/`](examples/) is self-contained and preserves its exact directory name (`examples/<bundle>/`) so references from [`teorth/optimizationproblems`](https://github.com/teorth/optimizationproblems) map 1-to-1. All bundled Lean 4 files compile with zero `sorry`, zero `admit`, zero `native_decide`, and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`); 15 of the 16 Lean bundles require **zero Mathlib imports** (Lean 4 `Init` only).
+Every bundle under [`examples/`](examples/) is self-contained and preserves its exact directory name (`examples/<bundle>/`) so references from [`teorth/optimizationproblems`](https://github.com/teorth/optimizationproblems) map 1-to-1. All bundled Lean 4 files compile with zero `sorry`, zero `admit`, zero `native_decide`, and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`); 16 of the 17 Lean bundles require **zero Mathlib imports** (Lean 4 `Init` only).
 
 ---
 
@@ -35,6 +35,7 @@ Every bundle under [`examples/`](examples/) is self-contained and preserves its 
 | **Komlós Discrepancy (`24a`)** | $C_{24} \le 6.9012575 < 6.9013$ (elementary finite-sum proof) | Zero-import Lean 4 (`C24aKomlos.lean`) + exact outward-rounded Python | [`examples/komlos_24a`](examples/komlos_24a) |
 | **Equational Theories (`E9663` / `E36487`)** | Countably infinite magma model (proving both are Austin laws) | Zero-import Lean 4 (`E9663_E36487_InfiniteModel.lean`, `5,290` lines) | [`examples/equational_e9663`](examples/equational_e9663) |
 | **Equational Theories (`E23357` / `E23653`)** | Countably infinite magma model (final open order-5 Austin pair) | Zero-import Lean 4 (`E23357_E23653_InfiniteModel.lean`, `3,229` lines) | [`examples/equational_e23357`](examples/equational_e23357) |
+| **Equational Theories (Order-5 Finite Obstructions)** | Finite-status structural obstructions for `E23357`, `E20911`, `E17260`, `E23354` | 4 zero-import Lean 4 files (`4,739` lines total) + SAT/Vampire report | [`examples/equational_order5_finite_obstructions`](examples/equational_order5_finite_obstructions) |
 | **Erdős #500 / Turán Tetrahedron $\pi(K_4^{(3)})$** | `M7+`: $\le \frac{44979608298718469}{80640000000000000} \approx 0.55778284$; `M7++`: $\le \frac{780895472174385553481899}{1400000000000000000000000} \approx 0.55778248$ | Exact `__int128` C++ oracle + pure-Python `Fraction` verifiers | [`examples/erdos_500`](examples/erdos_500) |
 
 ---
