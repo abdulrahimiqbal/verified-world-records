@@ -2,7 +2,7 @@
 
 Standalone **Lean 4** formalizations, exact rational/integer certificates, and zero-float independent verifiers for verified mathematical bounds by Rahim Iqbal (`@abdulrahimiqbal`).
 
-Every bundle under [`examples/`](examples/) is self-contained and preserves its exact directory name (`examples/<bundle>/`) so references from [`teorth/optimizationproblems`](https://github.com/teorth/optimizationproblems) map 1-to-1. All bundled Lean 4 files compile with zero `sorry`, zero `admit`, zero `native_decide`, and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`); 16 of the 17 Lean bundles require **zero Mathlib imports** (Lean 4 `Init` only).
+Every bundle under [`examples/`](examples/) is self-contained and preserves its exact directory name (`examples/<bundle>/`) so references from [`teorth/optimizationproblems`](https://github.com/teorth/optimizationproblems) map 1-to-1. All bundled Lean 4 files compile with zero `sorry`, zero `admit`, zero `native_decide`, and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -28,7 +28,19 @@ Every bundle under [`examples/`](examples/) is self-contained and preserves its 
 
 ---
 
-## 2. Additional Standalone Verified Proofs & Certificates
+## 2. Newly Verified World-Record Bundles (Submitted to `teorth/optimizationproblems`)
+
+| Constant | Problem | Verified Bound | Verification Stack | Bundle |
+| :--- | :--- | :--- | :--- | :--- |
+| **`52a`** | Random 3-SAT Satisfiability Threshold LB | $C_{52} \ge \frac{711}{200} = 3.555$ (beats 23-year `3.52` record via 1-Split 2-Pool exact collapse) | Zero-import Lean 4 (`Sat52aCore.lean`, `561` Perron certs) + directed-rounding C11 ODE + pure-Python stdlib + $n=10^6$ MC + `paper.tex` | [`examples/sat3_52a_pool_split`](examples/sat3_52a_pool_split) |
+| **`17a`** | Diagonal Ramsey Exponential Constant (Erdős #77) | $C_{17} \le \frac{37589}{10000} = 3.7589$ (Track A smooth $\Theta$) & $\le \frac{37604}{10000} = 3.7604$ (Track B $\theta=3/4$) | **Lean 4.32.1 + Mathlib** (`3,547` lines on `snorin239/RamseyLean`, `19/19` theorems from `SimpleGraph`) + zero-import Lean 4.36.0 (`RamseyAsymCore.lean`) + zero-float C11 & Python + `paper.tex` | [`examples/ramsey_17a_asymmetric`](examples/ramsey_17a_asymmetric) |
+| **`20c`** | KLS Constant (Sharp Cheeger–Buser Transfer) | $\psi_\mu^2 \le \frac{8}{\pi} C_P(\mu)$ & $< 2.5195\, C_P(\mu)$ $\implies$ $C_{20c} < 7.9365$ (`[BK2026]`), $< 6.1085$ (`[Du2026-20c]`), $< 5.8989$ (`KLS14`) | Zero-import Lean 4 (`KlsBuserCore.lean`, $\forall u \ge 1, \Phi_w(u) \ge 1$) + zero-float C11 & Python (`12/12` tampers) + `paper.tex` | [`examples/kls_buser_20c`](examples/kls_buser_20c) |
+| **`13b`** | Lebesgue's 1914 Universal Covering Problem UB | $C_{13b} \le \frac{844091759331}{10^{12}} < 0.84409176$ (non-$D_6$ continuous-rotation reduction, $\sigma=2\arctan(1/74)$) | Zero-import Lean 4 (`Lebesgue13bCore.lean`, `21/21` zero-axiom theorems) + zero-float C11 `__int128` & Python (`8,913` nodes, `12/12` tampers) + `paper.tex` | [`examples/lebesgue_13b_ub`](examples/lebesgue_13b_ub) |
+| **`30a`** | Stanley–Wilf Limit for $\mathrm{Av}(1324)$ (Double-Sided) | $\frac{104561}{10000} = 10.4561 \le C_{30} \le \frac{112501049}{8571860} < 13.12447$ | Zero-import Lean 4 (`StanleyWilf1324Core.lean`) + zero-float 192-bit C11 & Python (`39` Krawczyk boxes, `19,393` integer CW ineqs, `16` weak-LP intervals, exhaustive $n \le 7$) + `paper.tex` | [`examples/stanley_wilf_1324_30a`](examples/stanley_wilf_1324_30a) |
+
+---
+
+## 3. Additional Standalone Verified Proofs & Certificates
 
 | Problem | Verified Result | Verification Stack | Bundle |
 | :--- | :--- | :--- | :--- |
@@ -40,7 +52,7 @@ Every bundle under [`examples/`](examples/) is self-contained and preserves its 
 
 ---
 
-## 3. Quick Independent Verification
+## 4. Quick Independent Verification
 
 ### Check File Integrity (`SHA256SUMS.txt`)
 ```bash

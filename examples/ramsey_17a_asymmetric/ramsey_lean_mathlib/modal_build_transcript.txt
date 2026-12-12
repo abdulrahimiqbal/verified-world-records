@@ -1,0 +1,39 @@
+# Lean 4.32.1 + Mathlib v4.32.1 Build & Axiom Audit Transcript
+# Upstream base repository: https://github.com/snorin239/RamseyLean.git
+# Pinned upstream commit:   90e87da214701dd6eb3d56a2c7121839d8269d14
+# Toolchain:                leanprover/lean4:v4.32.1 (commit f054605aea4b840552cca2e725580bffd1e1b704)
+# Cloud build environment:  Modal Linux x86_64, 8 vCPU, 16 GiB RAM (Run ap-MSpMGVjBPmtDy6aOi0nTNw)
+# Date:                     2026-12-12 UTC
+
+$ lean --version
+Lean (version 4.32.1, x86_64-unknown-linux-gnu, commit f054605aea4b840552cca2e725580bffd1e1b704, Release)
+[exit=0, elapsed=0.07s]
+
+$ lake build RamseyLean.AsymBook RamseyLean.AsymDescent RamseyLean.AsymCertBridge
+✔ [3416/3418] Built RamseyLean.AsymBook (15s)
+✔ [3417/3418] Built RamseyLean.AsymDescent (19s)
+✔ [3418/3418] Built RamseyLean.AsymCertBridge (12s)
+Build completed successfully (3418 jobs).
+[exit=0, elapsed=55.35s]
+
+$ lake env lean AxiomAudit.lean
+'RamseyLean.exists_redDegreeRegularized_asym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.asymBookMoment_child_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.exists_asymBookSlack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.Candidate.isGood_of_density_asym_card_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.exists_balanced_cut_density_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.asymRamseyBound_of_redDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.asym_dense_case_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.uniformRamseyExpBound_of_asymDescent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.uniformRamseyExpBound_of_constTheta_asymDescent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.ramsey_diag_root_eventually_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.limsup_ramsey_root_le_exp_F1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.InTwoSidedLogRegion.mem_asymptoticRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.InTwoSidedLogRegion.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.InTwoSidedLogRegion.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.convex_tangent_cert_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.convex_tangent_cert_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.analytic_tail_asymDescent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.logAffineChord_eightCorner_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyLean.bootstrap_stage_of_tail_and_body' depends on axioms: [propext, Classical.choice, Quot.sound]
+[exit=0, elapsed=5.23s]

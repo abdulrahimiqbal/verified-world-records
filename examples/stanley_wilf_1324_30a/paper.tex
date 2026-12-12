@@ -1,0 +1,193 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Av}{\operatorname{Av}}
+\newcommand{\gr}{\operatorname{gr}}
+\newcommand{\pos}{\operatorname{pos}}
+\newcommand{\val}{\operatorname{val}}
+
+\title{Improved Upper and Lower Bounds on the Stanley--Wilf Limit of $\Av(1324)$}
+\author{Zero-Float Certified Proofs for Constant \texttt{30a} (\texttt{teorth/optimizationproblems})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $C_{30a} := \gr(\Av(1324)) = \lim_{n\to\infty}|\Av_n(1324)|^{1/n}$ denote the Stanley--Wilf limit of the permutation pattern $1324$. We prove two new unconditional, zero-float machine-verified bounds narrowing the interval for $C_{30a}$ from both sides:
+\[
+  10.4561 \;=\; \frac{104561}{10000} \;\le\; \gr(\Av(1324)) \;\le\; \frac{112501049}{8571860} \;=\; 13.12446178\ldots \;<\; 13.12447 \;<\; 13.1245.
+\]
+The upper bound improves Brignall's $13.167248$ (\texttt{arXiv:2610.02535}) by $0.0428$, via an exact $\Delta$-window characterization of $1324$-avoiding shuffles, legal-word span constraints, an exact single-catalytic-variable domino generating function $D(z;x_1,x_2,y)$ whose dominant singularity is certified from above by a $39$-box rational Krawczyk continuation, and an exact integer Collatz--Wielandt certificate on a $3{,}332$-state lookahead shuffle automaton. The lower bound improves Norton's $10.412263$ (\texttt{arXiv:2608.20292v3}) by $0.0438$ (and Pinho's candidate $10.42$ by $0.0361$) via a single scalar secant-deficit first-moment Markov constraint on $2$- through $12$-leaf strips, a finite-support tail-borrowing reduction via strong log-convexity, a deterministic finite-$m$ saddle-point local CLT transfer, and a $16$-interval tangent-endpoint weak-LP duality proof of the global double infimum. Both proofs are independently verified with zero floating-point arithmetic in pure Python 3 stdlib and standalone C11, with core theorems formalized in standalone zero-Mathlib Lean 4.36.0.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Among permutation patterns of length four, $1324$ is the unique Wilf class whose enumeration remains open; numerical series analyses conjecture $\gr(\Av(1324)) \approx 11.60$ \cite{cgjz}. Recent breakthroughs on both fronts established $10.412263 \le \gr(\Av(1324)) \le 13.167248$ \cite{bbep,bri2026,norton2026}. In this paper we prove simultaneous improvements on both sides.
+
+\begin{theorem}[Upper Bound]\label{thm:ub}
+$\gr(\Av(1324)) \le \dfrac{112501049}{8571860} = 13.1244617854\ldots < 13.12447 < 13.1245$.
+\end{theorem}
+
+\begin{theorem}[Lower Bound]\label{thm:lb}
+$\gr(\Av(1324)) \ge \dfrac{104561}{10000} = 10.4561$.
+\end{theorem}
+
+\section{Proof of Theorem~\ref{thm:ub} (Upper Bound)}
+
+\subsection{Greedy Staircase Coloring, Exact $\Delta$-Window, and Legal Words}
+
+By \cite[Prop.~1]{bbep}, every $\pi \in \Av_n(1324)$ admits a canonical greedy gridding in the descending $(\Av(213),\Av(132))$ staircase, with odd cells $2s-1$ avoiding $213$ and even cells $2t$ avoiding $132$. Color points in odd cells \emph{blue} ($B$, size $p$) and points in even cells \emph{red} ($R$, size $q = n - p$).
+
+\begin{lemma}[Staircase Ordering and Domino Projection]\label{lem:proj}
+Let $b \in B$ lie in odd cell $2s-1$ and $r \in R$ lie in even cell $2t$.
+\begin{enumerate}
+  \item If $\val(b) < \val(r)$, then $2t < 2s-1$ and consequently $\pos(r) < \pos(b)$.
+  \item Lifting all blue values above all red values (preserving all positions and internal value orders of $B$ and $R$) yields a vertical domino $\delta(\pi) \in \mathcal{D}_n$.
+  \item Writing $w_v(\pi) \in \{B,R\}^n$ for the value-order color word of $\pi$, the map $\pi \mapsto (\delta(\pi), w_v(\pi))$ is injective.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $2s-1 < 2t$, odd cell $2s-1$ sits strictly above cell $2t$, forcing $\val(b) > \val(r)$; hence $\val(b) < \val(r)$ forces $2t < 2s-1$, where even cell $2t$ sits strictly left of cell $2s-1$, giving $\pos(r) < \pos(b)$. For (2), a $1324$ in the lifted vertical domino requires a red ascent $(r',r)$ and a blue ascent $(b,b')$ with $\pos(r') < \pos(b) < \pos(r) < \pos(b')$. By the contrapositive of (1), $\pos(b) < \pos(r)$ implies $\val(b) > \val(r)$ in $\pi$, so $(r',b,r,b')$ is already a $1324$ in $\pi$, contradiction. Injectivity (3) is immediate since $\delta(\pi)$ fixes positions and within-color value ranks while $w_v(\pi)$ restores the color value interleaving.
+\end{proof}
+
+Index $B$ by increasing internal value rank $i \in \{0,\dots,p-1\}$ with positions $\pos_B(i)$, and $R$ by increasing internal value rank $j \in \{0,\dots,q-1\}$ with positions $\pos_R(j)$. Define the \emph{exact spans}
+\[
+  \Delta_B(i) := \max\bigl(\{0\} \cup \{k - i : i < k < p,\; \pos_B(k) > \pos_B(i)\}\bigr),
+\]
+\[
+  \Delta_R(j) := \max\bigl(\{0\} \cup \{j - l : 0 \le l < j,\; \pos_R(l) < \pos_R(j)\}\bigr).
+\]
+
+\begin{theorem}[Exact $\Delta$-Window Characterization]\label{thm:window}
+In $w_v(\pi)$ for $\pi \in \Av_n(1324)$, no blue entry $b$ (rank $i$) precedes a red entry $r$ (rank $j$) with $t_B < \Delta_B(i)$ blue entries and $t_R < \Delta_R(j)$ red entries strictly between them.
+\end{theorem}
+
+\begin{proof}
+Suppose blue $b$ (rank $i$) precedes red $r$ (rank $j$) in $w_v(\pi)$ with $t_B < \Delta_B(i)$ and $t_R < \Delta_R(j)$. Let $b'$ have blue rank $k = i + \Delta_B(i)$ and $r'$ have red rank $l = j - \Delta_R(j)$. Since $t_B < k - i$ and $t_R < j - l$, in value order $\val(r') < \val(b) < \val(r) < \val(b')$. By definition of spans, $\pos(r') < \pos(r)$ and $\pos(b) < \pos(b')$; by Lemma~\ref{lem:proj}(1), $\val(b) < \val(r)$ forces $\pos(r) < \pos(b)$. Thus $(r',r,b,b')$ forms $1324$ in $\pi$, contradiction.
+\end{proof}
+
+\begin{theorem}[Legal-Word Constraints]\label{thm:legal}
+In every domino $\delta \in \mathcal{D}_n$:
+\begin{enumerate}
+  \item $\Delta_B(p-1) = 0$, and $\Delta_B(i) > 0 \implies \Delta_B(i+1) \le \Delta_B(i) - 1$. In particular, in $\bar{\Delta}_B := \min(2,\Delta_B)$, every \texttt{1} is followed by \texttt{0}.
+  \item $\Delta_R(0) = 0$, and $\Delta_R(j) > 0 \implies \Delta_R(j-1) \le \Delta_R(j) - 1$. In particular, in $\bar{\Delta}_R := \min(2,\Delta_R)$, every \texttt{1} is preceded by \texttt{0}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $k = i + \Delta_B(i) > i$ be maximal with $\pos_B(k) > \pos_B(i)$. If $i+1 < k$ and $\pos_B(i+1) < \pos_B(i)$, then $\pos_B(i+1) < \pos_B(i) < \pos_B(k)$ with values $i < i+1 < k$ forms $213$ in $B$, contradiction; hence $\pos_B(i+1) > \pos_B(i)$. Every $k' > i+1$ with $\pos_B(k') > \pos_B(i+1)$ then satisfies $\pos_B(k') > \pos_B(i)$, so $k' \le k$ and $k' - (i+1) \le \Delta_B(i) - 1$. Part (2) is symmetric via $132$-avoidance in $R$.
+\end{proof}
+
+\subsection{Exact Single-Catalytic-Variable Domino Generating Function}
+
+Weight each domino $\delta \in \mathcal{D}_n$ by $W(\delta) = x_1^{n_1(\delta)} x_2^{n_2(\delta)} y^{r(\delta)}$, where $n_1$ counts points with $\Delta = 1$, $n_2$ counts points with $\Delta \ge 2$, and $r$ counts maximal contiguous runs of internal ($\Delta \ge 1$) letters in $\bar{\Delta}_B$ and $\bar{\Delta}_R$, and set $D(z;x_1,x_2,y) = \sum_n \sum_{\delta\in\mathcal{D}_n} W(\delta) z^n$.
+
+Under BBEP's arch bijection \cite[\S3]{bbep}, in an upper chain $t_1,\dots,t_m$ ($m\ge 2$) enclosing $B_0,\dots,B_{m-1}$, $t_m$ is a leaf, $t_1,\dots,t_{m-2}$ have $\Delta_B \ge 2$, and $\Delta_B(t_{m-1}) = 1$ iff $B_{m-1}$ is purely red (contains no blue points); the chain contributes one blue internal run ($y$). In the lower arch system, call the top open lower arch \emph{fresh} if no red point has appeared since it was opened (`LL`), and \emph{stale} otherwise; closing a fresh arch gives $\Delta_R = 1$ ($x_1$), closing a stale arch gives $\Delta_R \ge 2$ ($x_2$), and an `LR` point terminates a red internal run ($y$).
+
+Splitting arch prefixes with $v$ marking open lower arches as $A(z,v) = A_0(z,v) + A_1(z,v)$ ($A_1$ fresh top lower arch, $A_1(z,0)=0$), with purely blue $B_{\mathrm{only}}(z)$ and purely red $R(z,v) = R_0 + R_1$ ($R_1 = zvR$), we obtain:
+\[
+  B_{\mathrm{only}}(z) = \frac{2}{b_B + \sqrt{b_B^2 + 4a_B}}, \quad a_B = -x_2 z(1 - z + yz), \quad b_B = 1 - z + x_2 z - y\Delta x\, z^2,
+\]
+\[
+  \alpha_B(z) = \frac{x_1 + x_2(B_{\mathrm{only}}-1)}{1 - x_2 z B_{\mathrm{only}}}, \qquad \Delta x := x_1 - x_2,
+\]
+and after $v = zu$,
+\[
+  R(z,zu) = \frac{y/(y + z u_R)}{\tfrac12\bigl(q_b + \sqrt{q_b^2 - 4 q_a q_c}\bigr) - q_a u}, \qquad u_R = \frac{x_2 y}{\tfrac12\bigl(q_b + \sqrt{q_b^2 - 4 q_a q_c}\bigr)},
+\]
+with $q_a = z^2(1 + \Delta x\, z)$, $q_b = 1 - (1+x_2)z - \Delta x\, y z^2$, $q_c = x_2 y$. The equation for $A_1$ is linear:
+\[
+  A_1(z,v) = \frac{z v A\bigl(D_d + y z^2 \Delta x\, R\bigr)}{L_1}, \qquad D_d := 1 - x_2 z A,\quad L_1 := (1-z)D_d - yz^2(x_2 A + \alpha_B).
+\]
+Eliminating $A_1$ and setting $v = zu$ yields the exact single-catalytic-variable equation $D(z) = G(A(z,zu),u,z)$, where
+\begin{equation}\label{eq:G}
+  G(A,u,z) := A + \frac{u}{x_2(y+zu)}\!\left(1 - (1 - 2z - z^2 u)A + \frac{y z^2 A(x_2 A + \Delta x\, R)}{D_d}\right) + \frac{\Delta x}{x_2}\frac{z^2 u A(D_d + y z^2 \Delta x\, R)}{L_1}.
+\end{equation}
+
+\subsection{Zero-Float Krawczyk Certification and $3{,}332$-State Shuffle Automaton}
+
+Set $(x_1, x_2, y) = \bigl(\frac{843}{1000}, \frac45, \frac45\bigr)$. By the Bousquet-M\'elou--Jehanne method \cite{bmj}, the branch $(A^*(z), u^*(z))$ satisfies $F(A,u;z) := (\partial_A G, \partial_u G) = (0,0)$ with unique initial root $(A^*(0), u^*(0)) = (1, x_2 y)$ and invertible Hessian $\det J_F(1, x_2 y; 0) = -(x_2 y)^{-2} \ne 0$.
+
+\begin{proposition}[Krawczyk Singularity Bound]\label{prop:krawczyk}
+At $(x_1,x_2,y) = (843/1000, 4/5, 4/5)$ and $z_0 = 428593/2500000 = 0.1714372$, \texttt{cert\_30a\_ub.json} provides $39$ contiguous rational boxes $B_k \times [z_k^-, z_k^+]$ covering $[0, z_0]$ with invertible preconditioners $C_k$ such that $(1, x_2 y) \in B_0$, every radicand and denominator in \eqref{eq:G} is strictly positive, the weighted contraction norm satisfies $\|I - C_k J_F(B_k, [z_k^-, z_k^+])\|_{r_k} \le 0.621081 < 1$, $K_k(B_k) \subset \operatorname{int}(B_k)$, and the $3$-step Krawczyk point-refinement of $B_{k-1}$ at $z_k^-$ lies inside $B_k$. Consequently $D(z)$ is real-analytic on $[0, z_0]$, and by Pringsheim's theorem
+\[
+  \mu(843/1000, 4/5, 4/5) \;=\; \frac{1}{\rho(843/1000, 4/5, 4/5)} \;<\; \frac{1}{z_0} \;=\; \frac{2500000}{428593} \;=\; 5.8330397370\ldots
+\]
+\end{proposition}
+
+Tracking the active blue frontier $\mathcal{F}$ (for $\Delta \le 2$) and previous-internal bits $(b_p, r_p)$ produces a $13$-state history automaton $H$. Augmenting with $k=3$ legal lookahead words $U, L$ ($17$ each) and pruning $(r_p = 1 \wedge L_0 = 1)$ gives $3{,}332$ states and $19{,}393$ valid lookahead-extension inequalities. The certificate \texttt{cert\_30a\_ub.json} exhibits $v \in \mathbb{Z}_{>0}^{3332}$ and $\lambda_{\mathrm{hi}} = \frac{112501049}{50000000} = 2.25002098$ satisfying all $19{,}393$ cleared-denominator Collatz--Wielandt inequalities (common denominator $D = 13488$). By induction on $n$ (formalized in \texttt{StanleyWilf1324Core.lean}), $s(u(\delta), \ell(\delta)) \le C \lambda_{\mathrm{hi}}^n W(\delta)$ for every domino $\delta \in \mathcal{D}_n$, so Lemma~\ref{lem:proj} and Proposition~\ref{prop:krawczyk} yield
+\[
+  \gr(\Av(1324)) \;\le\; \lambda_{\mathrm{hi}} \cdot \mu \;<\; \frac{112501049}{50000000}\cdot\frac{2500000}{428593} \;=\; \frac{112501049}{8571860} \;=\; 13.1244617854\ldots \;<\; 13.12447. \qed
+\]
+
+\section{Proof of Theorem~\ref{thm:lb} (Lower Bound)}
+
+\subsection{Two-Axis Staircase Relaxation and Harris Separation}
+
+Decompose the descending $(\Av(213),\Av(132))$ staircase with period $6$: vertical dominoes in cells $(6j+1, 6j+2)$, horizontal dominoes in $(6j+4, 6j+5)$, and connecting cells in $6j+3, 6j+6$ (each counted by $H(z,q) = (1 - q Q(z))^{-1}$, $Q(z) = (1-\sqrt{1-4z})/2$). By locality \cite{bbep}, every $1324$ lies $2+2$ in two adjacent cells. In a $(V)$ pair of a connecting cell $C$ and domino cell $D$, every ascent of $C$ lies inside one skew component, so confining only the non-leaves of $D$ to the gaps $G(\mathbf{w})$ between skew components of $C$ (leaving leaves free) avoids $1324$ \cite{norton2026}. By anti-diagonal reflection, both $(H)$ and $(V)$ counts obey $\sum_C z^{|C|} q^{c(C)} N(C; D) = \prod_i H_{a_i}(z,q)$ over the strip sizes $(a_i)$ of $D$, where $H_j(z,q) = \Omega_j[H(z,q)] = [t^j]\frac{1}{1-t}H(\frac{z}{1-t}, q)$.
+
+Since $N(\mathbf{w}; D)$ depends only on the component-size tuple $\mathbf{w} = (w_1,\dots,w_c)$ and is coordinatewise non-decreasing (raising $w_j$ by $1$ injects admissible placements via the gap-preserving shift $\psi$), Harris's product-measure correlation inequality applied to i.i.d.\ component sizes $\Pr(X_i=k) = a_k z^k / Q(z)$ (with monotone truncation and geometric-tail finite moments for $z \in (0, 1/4)$) yields for every $c \ge 1$ \cite[Thm.~3.4]{norton2026}:
+\begin{equation}\label{eq:harris}
+  \sum_{c(C)=c} z^{|C|} N_h(C; D_h) N_v(C; D_v) \;\ge\; \frac{\bigl(\sum_{c(C)=c} z^{|C|} N_h(C; D_h)\bigr)\bigl(\sum_{c(C)=c} z^{|C|} N_v(C; D_v)\bigr)}{Q(z)^c}.
+\end{equation}
+
+\subsection{Exact Marginal Strip Equations and Rouch\'e Certification}
+
+In the value-order leaf word $\nu \in \{0,1\}^*$ of the top cell of a domino (`0` = leaf, `1` = non-leaf), a terminal upper chain of $m \ge 2$ points produces $\nu = 1^{m-1}0\,\nu(B_{m-1})\cdots\nu(B_1)\nu(B_0)$, while isolated blue points prepend `0` and lower points leave $\nu$ fixed. Counting prefixes with no `1`-block ($F$), with leading `0`s before the first block ($S$), with a marked terminal block ($T$), and with a marked closed block owning a $j$-leaf strip weighted by $u^{j-1}$ ($P$) yields the exact system \cite{norton2026,pinho2026}:
+\begin{align*}
+  (K_0 - uz)F &= 1 - \tfrac{z(1+v)}{v} F_0, & (K_0 - uz)S &= g(A) - \tfrac{z(1+v)}{v} S_0,\\
+  (K_A - R)T &= g(F) - \tfrac{z(1+v)}{v} T_0, & (K_A - Y)P &= SR + TV - \tfrac{z(1+v)}{v} P_0,
+\end{align*}
+with $K_0 = 1 - z(1+v) - z(1+v)/v$, $K_A = K_0 - z$, $g(X) = z^2 X^2/(1-zX)$, $R = z^2(A+F-zAF)/((1-zA)(1-zF))$, $Y = g'(A)$, $V = Sz^2/((1-zA)^2(1-zF))$.
+
+At the critical point $z = \rho = 4/27$ ($w_0 = 1/2$, $D(\rho) = 27/16$), setting $v_{\max} = \rho(1+16\rho) = 364/729 < 1/2$, zero-float interval arithmetic certifies $1 - \rho C_A > 0$, $1 - \rho C_F > 0$, and $(1+16\rho)(3 + v_{\max} + C_R \rho) \in [15.27054139, 15.27054140] < 16$. By Rouch\'e's theorem on $|v - z| = 16|z|^2$, $\chi(v) = v(K_A - R)$ has a unique simple root $r(u,z) = z + O(z^2)$ for all $|z| \le \rho$, $|u| \le 1$. Isolating $r(0,\rho) \in [3894447302902502606812294992/10^{28}, 3894447302902502606812294993/10^{28}]$ strictly inside $(\rho - 16\rho^2, \rho + 16\rho^2)$ with $\partial_r(K_A - R) > 0.7358$, solving $r(u) \bmod u^{12}$, and evaluating the dual-in-$w$ jet of $P_0(w,u)$ along $z = w/(1+w)^3, A = (1+w)^2$ certifies exact enclosures for $\mu_j := \frac{4}{27}[u^{j-1}]\partial_w P_0(1/2, u)$ ($j = 1,\dots,12$).
+
+\subsection{Secant-Deficit Markov Family, Tail Borrowing, and Local CLT Transfer}
+
+Fix $z_0 = \frac{10000}{104561}$, $\kappa = \frac{511}{1000}$, $K = 13$, $K_{\mathrm{split}} = 18$, $J_{\max} = 36$, $\alpha_- = \frac{5555555}{10^7} < \frac59 < \alpha_+ = \frac{5555556}{10^7}$, $\beta_- = \frac{1851851}{10^7} < \frac{5}{27}$, and positive rational weights $w_2,\dots,w_{12} > 0$ from \texttt{cert\_30a\_lb.json}. Define $W(D) := \sum_{j=2}^{12} w_j N_j(D)$. Real-branch differentiation of $M_W(z) = \sum_D W(D) z^{|D|}$ gives $\lim_{z\nearrow \rho} z M_W'(z)/(z^2 D''(z)) = \bar{W} := \sum_{j=2}^{12} w_j \mu_j \in [0.0129276771, 0.0129276772] < W_{\mathrm{cap}} := \frac{129277}{10^7}$.
+
+Picking $W_{\mathrm{dom}} \in (\bar{W}, W_{\mathrm{cap}})$, the first-moment Markov inequality on $G''(z)$ combined with BBEP's leaf and empty-strip concentration \cite[Props.~10, 12]{bbep} implies $\liminf_{z\nearrow\rho} G''(z)/D''(z) \ge 1 - \bar{W}/W_{\mathrm{dom}} > 0$, hence $|\mathcal{G}_m| = (27/4)^{m-o(m)}$ along an infinite subsequence of $m$. Pigeonholing $\mathcal{G}_m$ by $(m_T, \ell_T, \ell_B, n_{0,T}, n_{0,B}, n_{2..12,T}, n_{2..12,B})$ and applying BBEP's arch-concatenation $\sigma \oplus \operatorname{rot}_{180}(\tau)$ gives a balanced family $\mathcal{B}_m^*$ of size $(27/4)^{2m - o(m)}$ whose cells all satisfy $\ell \in [\alpha_- m, \alpha_+ m]$, $n_0 \ge \beta_- m + 1$, and $W \le W_{\mathrm{cap}} m$ for large $m$.
+
+\begin{lemma}[Finite-Support Tail-Borrowing Reduction]\label{lem:borrow}
+For every cell $C$ of $D \in \mathcal{B}_m^*$, dropping one empty strip ($H_0 \succeq 1$) and iteratively replacing every pair $(a, 0)$ with $a > 36$ by $(c, a-c)$ where $c = \min(36, a-18)$ terminates in at most $\frac{\alpha_+}{18} m < 0.031 m < \beta_- m$ steps (never exhausting empty strips), yields a reduced profile $e(C) \in \mathbb{Z}_{\ge 0}^{37}$ with $\prod_i H_{a_i}(z,q) \succeq \prod_{j=0}^{36} H_j(z,q)^{e_j}$ coefficientwise (by \cite[Prop.~18]{bbep}), and satisfies $e(C)/m \in \mathcal{P}$, where $\mathcal{P}$ is the compact polytope:
+\[
+  \sum_{j=0}^{36} f_j = 1 - \alpha, \qquad \sum_{j=0}^{36} j f_j = \alpha \in [\alpha_-,\alpha_+], \qquad f_0 + \sum_{j=18}^{36} f_j \ge \beta_-, \qquad \sum_{j=2}^{12} w_j f_j \le W_{\mathrm{cap}}.
+\]
+\end{lemma}
+
+Pigeonholing $\mathcal{B}_m^*$ by $(e(\text{top}), e(\text{bot})) \in \{0,\dots,m\}^{74}$ preserves $(27/4)^{2m - o(m)}$ and fixes one reduced profile pair $(e^{(T)}(m), e^{(B)}(m))$ per $m$; by compactness, pass to a subsequence $m_r \to \infty$ with $e^{(T)}(m_r)/m_r \to f^{(T)} \in \mathcal{P}$ and $e^{(B)}(m_r)/m_r \to f^{(B)} \in \mathcal{P}$. At the deterministic component count $c_m := \lfloor \kappa m \rfloor$, tilting each $H_j(z_0, q)$ ($j \in J_+$) to the unique finite-$m$ saddle $q_m^* \to q^*(f) \in (0, 1/Q(z_0))$ solving $\mathbb{E}_{q_m^*}[S_m] = c_m$ yields $[q^{c_m}]\prod H_j^{e_j(m)} = \Theta(m^{-1/2}) (q_m^*)^{-c_m}\prod H_j(z_0, q_m^*)^{e_j(m)}$ by the local CLT (since $h_{j,0}, h_{j,1} > 0$), giving growth exponent $\Lambda(z_0, f, \kappa) = \min_q B(f,q)$. Combining with \eqref{eq:harris} across $6k+2$ staircase cells shows that $\Phi_{\min}(z_0) := 2\log\frac{27 z_0}{4} + 2\inf_{f\in\mathcal{P}}\inf_{q} B(f,q) - \kappa\log Q(z_0) > 0$ implies $\gr(\Av(1324)) \ge 1/z_0$.
+
+\subsection{Global Double-Infimum Certification}
+
+We cover $(0, 1/Q(z_0))$ without assuming convexity of $\min_f B(f,q)$:
+\begin{itemize}
+  \item \textbf{Left tail $(0, 1/2]$:} $H_j \ge 1 \implies B(f,q) \ge -\kappa\log(1/2) > 0.354198 > \mathrm{req}_B$.
+  \item \textbf{Right tail $[9, 1/Q(z_0))$:} $H_j \ge H_0$ and $q g'(q)\big|_{q=9} > 0 \implies B(f,q) \ge g(9) > 0.354604 > \mathrm{req}_B$.
+  \item \textbf{Core $[1/2, 9]$:} Partitioned into $16$ intervals $[q_a, q_b]$ with centers $q_c \in (q_a, q_b)$. Convexity of $\log H_j(z_0, e^w)$ in $w = \log q$ bounds $B(f, e^w)$ below by an affine function $L(f,w)$ of $w$, minimized at $w_a$ or $w_b$. At each endpoint, \texttt{cert\_30a\_lb.json} supplies an explicit rational weak-LP dual $(a,b,s_0,\lambda)$ ($s_0,\lambda\ge 0$) verified across all $37$ inequalities.
+\end{itemize}
+Both zero-float verifiers certify $\Phi_{\min}(10000/104561) \ge 7.7134 \times 10^{-6} > 0$, proving $\gr(\Av(1324)) \ge 104561/10000 = 10.4561$. \qed
+
+\begin{thebibliography}{9}
+\bibitem{bbep} D.~Bevan, R.~Brignall, A.~Elvey Price, and J.~Pantone, \emph{A structural characterisation of $\Av(1324)$ and new bounds on its growth rate}, Eur.\ J.\ Combin.\ \textbf{88} (2020), 103115 (\texttt{arXiv:1711.10325v3}).
+\bibitem{bmj} M.~Bousquet-M\'elou and A.~Jehanne, \emph{Polynomial equations with one catalytic variable, algebraic series and map enumeration}, J.\ Combin.\ Theory Ser.\ B \textbf{96} (2006), 623--672.
+\bibitem{bri2026} R.~Brignall, \emph{An improved upper bound for $1324$-avoiding permutations}, \texttt{arXiv:2610.02535} (2026).
+\bibitem{cgjz} A.~R.~Conway, A.~J.~Guttmann, and P.~Zinn-Justin, \emph{$1324$-avoiding permutations revisited}, Adv.\ in Appl.\ Math.\ \textbf{96} (2018), 312--333.
+\bibitem{norton2026} R.~Norton, \emph{A lower bound of $10.412263$ for the growth rate of $\Av(1324)$}, \texttt{arXiv:2608.20292v3} (2026).
+\bibitem{pinho2026} R.~Pinho, \emph{Candidate lower bound $C_{30a} \ge 521/50$}, technical note (2026).
+\end{thebibliography}
+
+\end{document}

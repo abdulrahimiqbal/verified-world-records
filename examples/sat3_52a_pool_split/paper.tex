@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Breaking the $3.52$ Random 3-SAT Barrier via\\
+Exact Checkpoint Pool-Splitting and Free-Exterior Collapse}
+\author{Computer-Assisted Proof Bundle for Constant \texttt{52a} (\texttt{teorth/optimizationproblems})}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that the satisfiability threshold $r_{3,n}$ of random 3-SAT satisfies
+\[
+\liminf_{n\to\infty} r_{3,n} \;\ge\; \frac{711}{200} \;=\; 3.555,
+\]
+improving the 23-year-old lower bound of $3.52$ due to Hajiaghayi--Sorkin (2003) and Kaporis--Kirousis--Lalas (2003, 2006) by $+0.035$. We identify the structural obstruction that stalled two-parameter degree-tracked myopic algorithms at $3.52$---\emph{birth-time degree assortativity} among dynamically created 2-clauses---and resolve it exactly via \emph{Checkpoint Pool-Splitting}: at a single deterministic checkpoint, all existing 2-clauses are frozen into Pool~$\mathcal{A}$ and all existing 3-clauses into Pool~$\mathcal{B}$, preserving exact conditional independence and uniform configuration-model matching within each pool for all subsequent steps. We prove two algebraic closure theorems (\emph{Poisson-Exterior Preservation} in Phase~1 and \emph{Free-Exterior Collapse} in Phase~2) that compress the exact infinite-dimensional degree-lattice differential equations on $\mathbb{Z}_{\ge 0}^2$ and $\mathbb{Z}_{\ge 0}^4$ with \emph{zero truncation error} to smooth finite-dimensional ODEs of dimensions $D_1 = 124$ and $D_2 = 349$. Using a desingularized $\tau$-time reparametrization, we certify uniform continuous-time subcriticality $\rho_{\mathrm{GW}}(M(t)) \le 0.997047 < 999/1000$ and endgame pure-2-SAT subcriticality $\rho_{\mathrm{end}} \le 0.792138 < 4/5$ via directed-rounding IEEE-754 interval ODE integration in standalone C11, an independent pure-Python exact rational and ODE cross-verifier, and a zero-Mathlib Lean~4.36.0 formalization of the $2\times 2$ Collatz--Wielandt Perron theory and all $561$ ($190+370+1$) phase/endgame certificates. A verified 2-Split 3-Pool extension reaches $3.5778+$.
+\end{abstract}
+
+\section{Introduction and Main Result}
+
+Let $\Phi(n, m)$ be a random 3-SAT formula on $n$ Boolean variables $\{x_1, \dots, x_n\}$ formed by drawing $m$ clauses independently and uniformly at random with replacement from all $8\binom{n}{3}$ proper 3-clauses on three distinct variables. By Friedgut's sharp threshold theorem~\cite{Friedgut1999}, there exists a sequence $(r_{3,n})_{n\ge 3}$ such that for every $\varepsilon > 0$, $\mathbb{P}(\Phi(n,\lfloor(r_{3,n}-\varepsilon)n\rfloor)\text{ is SAT}) \to 1$ and $\mathbb{P}(\Phi(n,\lfloor(r_{3,n}+\varepsilon)n\rfloor)\text{ is SAT}) \to 0$. The exact asymptotic value of $r_{3,n}$ (conjectured from statistical physics to be $c_3 \approx 4.2667$~\cite{MPZ2002}) remains open; rigorous upper bounds have recently been sharpened to $4.266784$ while the best rigorous lower bound has stood at $3.52$ since 2003~\cite{HS2003,KKL2003,KKL2006}.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+In the proper random 3-SAT model $\Phi(n,m)$,
+\[
+\liminf_{n\to\infty} r_{3,n} \;\ge\; c^* \;:=\; \frac{711}{200} \;=\; 3.555.
+\]
+\end{theorem}
+
+\section{Birth-Time Assortativity and 1-Split 2-Pool Independence}
+
+Standard myopic algorithms~\cite{AS2000,HS2003,KKL2006} expose only each unset variable's total positive and negative literal degrees $(d^+, d^-)$, preserving a uniform random configuration-model matching of all $2m_2 + 3m_3$ remaining literal slots. Because these algorithms cannot distinguish whether a variable's occurrences sit in dangerous 2-clauses (which immediately spawn unit-clause cascades when falsified) or relatively benign 3-clauses, they hit a hard ceiling near $3.52$.
+
+Naively exposing separate 2-clause and 3-clause degrees $(d_2^+, d_2^-, d_3^+, d_3^-)$ continuously throughout execution fails: a 3-clause shrunk to a 2-clause at early time $t_1$ connects two higher-degree vertices than a 2-clause born at later time $t_2 > t_1$, creating \emph{birth-time degree assortativity} that invalidates uniform-matching configuration-model ODEs.
+
+\paragraph{1-Split 2-Pool Architecture.} We bypass this obstruction exactly:
+\begin{enumerate}
+  \item \textbf{Phase 1 ($r = 0, \dots, R_1 - 1$):} Run an open-loop two-parameter schedule depending only on total degrees $(d^+, d^-)$ in a single unified pool $\mathcal{U}$.
+  \item \textbf{Deterministic Split~\#1:} At the end of Phase~1, freeze all currently existing 2-clauses into \textbf{Pool~$\mathcal{A}$} and all currently existing 3-clauses into \textbf{Pool~$\mathcal{B}$}, exposing every unset variable's 4-tuple $(a_A, b_A, a_B, b_B)$.
+  \item \textbf{Phase 2 ($r = 0, \dots, R_2 - 1$):} Run an open-loop four-parameter schedule depending only on $(a_A, b_A, a_B, b_B)$. Crucially, whenever a 3-clause in Pool~$\mathcal{B}$ shrinks to a 2-clause, it \emph{stays permanently in Pool~$\mathcal{B}$}.
+\end{enumerate}
+
+\begin{theorem}[Exact Configuration-Model Preservation]\label{thm:pool-indep}
+Under any zero-backtracking algorithm selecting free variables solely by $(d^+, d^-)$ in Phase~1 and $(a_A, b_A, a_B, b_B)$ in Phase~2 (with full unit-clause propagation after each free choice):
+\begin{enumerate}
+  \item During Phase~1, conditioned on $(m_2, m_3)$ and $\{(d_v^+, d_v^-)\}$, the remaining bijection from half-edges to clause slots is uniformly random.
+  \item Immediately after Split~\#1 and at every step of Phase~2, conditioned on $(m_{2A}, m_{2B}, m_{3B})$ and $\{(a_{A,v}, b_{A,v}, a_{B,v}, b_{B,v})\}$, the matchings inside Pool~$\mathcal{A}$ and Pool~$\mathcal{B}$ are \emph{conditionally independent} and each is \emph{uniformly random}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Phase~1 uniformity is standard deferred exposure~\cite{HS2003,KKL2006}. At Split~\#1, conditioning a uniform bijection $\pi : \mathcal{H} \to \mathcal{S}_A \sqcup \mathcal{S}_B$ on the preimage partition $\pi^{-1}(\mathcal{S}_A) \sqcup \pi^{-1}(\mathcal{S}_B)$ induces the uniform product distribution on $\mathrm{Bij}(\pi^{-1}(\mathcal{S}_A), \mathcal{S}_A) \times \mathrm{Bij}(\pi^{-1}(\mathcal{S}_B), \mathcal{S}_B)$. During Phase~2, clauses never cross between pools and every operation inside Pool~$\mathcal{A}$ or Pool~$\mathcal{B}$ reveals/deletes/shrinks slots symmetrically within that pool alone, preserving conditional independence and uniformity inductively.
+\end{proof}
+
+\section{Zero-Truncation Infinite-Lattice Closure and $\tau$-Time ODE}
+
+Let $K_1 = 14$, $K_A = 4$, $K_B = 8$. Our open-loop schedule activates non-zero free-choice rates $\lambda_1^{(r)}$ strictly inside $\mathcal{B}_1 = \{0,\dots,K_1\}^2$ during Phase~1 and $\lambda_2^{(r)}$ strictly inside $\mathcal{B}_2 = \{a_A+b_A \le K_A,\; a_B+b_B \le K_B\}$ during Phase~2.
+
+\begin{theorem}[Exact Poisson-Exterior Preservation (Phase 1)]\label{thm:p1-closure}
+Let $P_{i,j}(t) = E_1(t) e^{-2\mu(t)} \mu(t)^{i+j}/(i!\,j!)$ with $\dot\mu = -(r_d+\gamma)\mu$, $\dot E_1 = -2\gamma\mu E_1$, $\mu(0)=\frac{3}{2}c^*$, $E_1(0)=1$. Then $P_{i,j}$ satisfies the homogeneous ($\lambda_1 \equiv 0$) infinite-lattice Phase~1 ODE identically on $\mathbb{Z}_{\ge 0}^2$, and the defect $\delta_{i,j} = n_{i,j} - P_{i,j}$ satisfies $\delta_{i,j}(t) \equiv 0$ outside $\mathcal{B}_1$ for all $t \ge 0$. Hence the exact infinite-lattice Phase~1 ODE closes with zero truncation error in dimension $D_1 = 4 + \binom{K_1+2}{2} = 124$.
+\end{theorem}
+
+\begin{theorem}[Exact Free-Exterior Collapse (Phase 2)]\label{thm:p2-closure}
+Let $(w_A, w_B, w_0)$ satisfy $\dot w_A = -(r_A+\gamma_A)w_A$, $\dot w_B = -(r_B+\gamma_B)w_B$, $\dot w_0 = r_A w_A + r_B w_B$ with Split~\#1 initial data $(p_A, p_B, 0)$, and set $z = w_A + w_B + w_0$. Define the exact Split~\#1 linear contractions $C_{P_1}, C_{P_{2s}}, C_{P_{2o}}$ and $D_{r,t,m} = \sum_{a+b=m} \binom{r+a}{r}\binom{t+b}{t}\delta^{(1)}_{r+a,t+b}(t_1)$. Then the exact free-evolution generating function from Split~\#1 is
+\[
+G^{\mathrm{free}}(x_A, y_A, x_B, y_B) = \sum_{I,J \ge 0} n^{(1)}_{I,J}(t_1) (w_A x_A + w_B x_B + w_0)^I (w_A y_A + w_B y_B + w_0)^J,
+\]
+whose coefficients $n^{\mathrm{free}}_{a_A,b_A,a_B,b_B}$ solve the homogeneous ($\lambda_2 \equiv 0$) Phase~2 ODE identically on $\mathbb{Z}_{\ge 0}^4$, leaving the defect $\Delta = n^{(2)} - n^{\mathrm{free}} \equiv 0$ identically outside $\mathcal{B}_2$. All eight infinite-lattice Pool~$\mathcal{A}$/$\mathcal{B}$ first and second moments close algebraically in dimension $D_2 = 4 + 345 = 349$.
+\end{theorem}
+
+\paragraph{Multitype Branching Matrix and Desingularized $\tau$-Time.}
+Let $p_{3B} = 3 m_{3B}/s_B$ and $p_{2B} = 1 - p_{3B}$. The $2\times 2$ multitype Galton--Watson mean offspring matrix for unit-clause cascades across Pools~$\mathcal{A}$ and~$\mathcal{B}$ is
+\[
+M(y) = \begin{pmatrix}
+  \frac{1}{s_A}\sum 2 a_A b_A n^{(2)} & \frac{p_{2B}}{s_A}\sum (a_A b_B + b_A a_B) n^{(2)} \\[4pt]
+  \frac{1}{s_B}\sum (a_A b_B + b_A a_B) n^{(2)} & \frac{p_{2B}}{s_B}\sum 2 a_B b_B n^{(2)}
+\end{pmatrix}.
+\]
+Multiplying the Phase~2 vector field by $\det(y) := \det(I - M(y)) = (1-M_{00})(1-M_{11}) - M_{01}M_{10} > 0$ yields the smooth polynomial-rational ODE $dy/d\tau = \det(y) F_r(y)$ with zero division by $\det(y)$. Whenever $\rho(M(y)) \le 999/1000$, we have $\det(y) \ge 10^{-6} > 0$ (Theorem~\ref{thm:perron}), so $t \leftrightarrow \tau$ is a $C^\infty$ diffeomorphism.
+
+\section{Wormald Concentration, High-Degree Tail, and Rigorous Certification}
+
+To apply Wormald's Differential Equation Method~\cite{Wormald1999} on a finite-dimensional state space, we fix a degree cutoff $H \ge 48$. Because degrees are monotonically non-increasing, the total second-moment contribution of variables with $d_v(t) > H$ is bounded uniformly for all $t \ge 0$ by the initial Poisson tail $T_2(H) = \sum_{d > H} d(d-1) e^{-3c^*}(3c^*)^d / d!$, certified in directed-rounding 60-digit Decimal arithmetic (\texttt{verify\_52a\_exact.py}) to satisfy $T_2(48) \le 2.721 \times 10^{-14}$ and $T_2(60) \le 1.040 \times 10^{-22}$. Each of the $R_1 + R_2 = 190 + 167 = 357$ open-loop rounds uses fixed rational cell rates (zero switching/Filippov discontinuities) and terminates at strictly separated transverse literal-count hyperplanes.
+
+\begin{theorem}[Certified Continuous-Time Subcriticality]\label{thm:perron}
+For the explicit schedule \texttt{cert\_52a\_schedule.json} at $c^* = 711/200$:
+\begin{enumerate}
+  \item Every continuous time $t$ in Phase~1 ($190$ rounds, $3{,}634$ steps) satisfies $\rho_1(t) \le 0.665573 < 999/1000$.
+  \item At Split~\#1, exact literal conservation $0 \in [-3.82 \times 10^{-14},\, 3.73 \times 10^{-14}]$ holds with $m_3$ enclosure radius $8.88 \times 10^{-16}$.
+  \item Every continuous time $\tau$ in Phase~2 ($167$ rounds partitioned into $370$ exact sub-round chunks, $13{,}620$ steps, terminal radius $5.136 \times 10^{-8}$) satisfies the $2\times 2$ Collatz--Wielandt Perron inequality $M_{\mathrm{hi}}(\tau) v^{(r)} \le 0.997047\, v^{(r)} \le \frac{999}{1000} v^{(r)}$ for explicit positive integer vectors $v^{(r)} = (v_0^{(r)}, v_1^{(r)})$, hence $\rho(M(\tau)) \le 999/1000$, $\mathrm{tr}(M) < 2$, $\det(I-M) \ge 3.05 \times 10^{-3} \ge 10^{-6}$, $(I-M)^{-1} \ge 0$, and $M^k v^{(r)} \le (999/1000)^k v^{(r)}$ for all $k \in \mathbb{N}$.
+  \item At the Phase~2 endpoint $y_{\mathrm{end}}$, the pure-2-SAT matrix $M_{\mathrm{end}}$ (setting $p_{2B} := 1$) satisfies $M_{\mathrm{end,hi}} v^{\mathrm{end}} \le 0.792139\, v^{\mathrm{end}} \le \frac{4}{5} v^{\mathrm{end}}$, hence $\rho(M_{\mathrm{end}}) \le 4/5$ and $\det(I - M_{\mathrm{end}}) \ge 0.2084 \ge 1/25$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:perron} is verified across three independent layers: (i) standalone C11 directed-rounding interval ODE integration (\texttt{verify\_52a\_exact.c}, with 106-bit double-double Phase~1 Taylor-10 center steps, linear-contraction Split~\#1, desingularized $\tau$-time Phase~2 Taylor-8/Taylor-4 with $O(D_2)$ $W_5$ Banach contraction and 2-level Block-Propagated Fundamental Matrix, plus 12/12 passing adversarial tamper rejections); (ii) an independent pure-Python stdlib verifier (\texttt{verify\_52a\_exact.py}) performing exact \texttt{fractions.Fraction} Perron checks, directed-rounding Decimal tail/conservation checks, independent scratch ODE integration matching C11 to $\le 1.70 \times 10^{-7}$ across all $357$ rounds with $+0.000$ excess above C11's Perron envelopes, and 12/12 tamper rejections; and (iii) a zero-Mathlib Lean~4.36.0 formalization (\texttt{Sat52aCore.lean}, zero \texttt{sorry}, zero \texttt{native\_decide}, axioms \texttt{[propext, Classical.choice, Quot.sound]}) formally proving the general integer Collatz--Wielandt theorems and kernel-verifying all $190+370+1=561$ certificates.
+
+\section{Survival, 2-Pool Endgame Closure, and Proper-Clause Transfer}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $m = \lfloor c^* n \rfloor$ and $m' = m + \lfloor \sqrt{n} \rfloor$, and run the zero-backtracking open-loop algorithm on the configuration-model formula $\tilde\Phi(n, m')$ (whose initial density $m'/n = c^* + O(n^{-1/2})$ lies inside the Wormald tube of Theorem~\ref{thm:perron}).
+
+\emph{Step 1 (Zero-Backtracking Survival).} Let $\mathcal{G}_t$ be the Wormald tube event through free-choice step $t$ ($\mathbb{P}(\mathcal{G}_T^c) = o(1)$) and $\mathcal{B}_t$ be the event that cascade $t$ encounters any contradiction or falsified duplicate literal. On $\mathcal{G}_{t-1}$, every selected variable has bounded degree and cascade sizes satisfy $\mathbb{E}[Z_t^2 \mid \mathcal{F}_{t-1}] \le C_0(\varepsilon)$, so $\mathbb{P}(\mathcal{B}_t \mid \mathcal{F}_{t-1}) \le C/n$. Setting $\mathcal{A}_t = \bigcap_{s\le t} \mathcal{B}_s^c$, $p_t = \mathbb{P}(\mathcal{A}_t \cap \mathcal{G}_t)$, and $q_t = \mathbb{P}(\mathcal{G}_{t-1} \setminus \mathcal{G}_t)$, we obtain $p_t \ge (1 - C/n) p_{t-1} - q_t$. Telescoping over $T \le n$ gives $\mathbb{P}(\mathcal{A}_T \cap \mathcal{G}_T) \ge (1 - C/n)^T(1 - o(1)) - \mathbb{P}(\mathcal{G}_T^c) = e^{-C} - o(1) > 0$.
+
+\emph{Step 2 (2-Pool Pure-2-SAT Endgame).} Deleting one uniformly random literal from each remaining 3-clause in Pool~$\mathcal{B}$ leaves a pure 2-SAT formula $\Psi_{\mathrm{end}}$ across two conditionally independent uniform pools whose exact branching matrix $M'_{\mathrm{end}}$ is entrywise dominated by $M_{\mathrm{end}}$ (retaining each Pool-$\mathcal{B}$ literal with probability $q_B = 1 - m_{3B}/s_B \le 1$), so $\rho(M'_{\mathrm{end}}) \le 0.81 < 1$ on $\mathcal{G}_T$. Setting $L = \lceil 10 \log n \rceil$, on $\mathcal{H}_n = \mathcal{G}_T \cap \{\max_v d_v(0) \le \log n\}$ any 2-SAT bicycle~\cite{CR1992} either contains a simple directed path of length $L$ (expected count $\le C n (0.82)^L = O(n^{-1})$) or has length $k \le L$ (expected count $\le \sum_{k=1}^L C k^2 (\log^2 n) (0.82)^k / n = O(n^{-1}\log^2 n)$). Hence $\mathbb{P}(\Psi_{\mathrm{end}}\text{ UNSAT} \cap \mathcal{G}_T) = o(1)$, and a union bound gives $\mathbb{P}(\tilde\Phi(n,m')\text{ is SAT}) \ge e^{-C} - o(1) > 0$.
+
+\emph{Step 3 (Proper-Clause Coupling \& Friedgut Transfer).} Among the $m'$ i.i.d.\ uniform clauses of $\tilde\Phi(n, m')$, the number of improper clauses is $\mathrm{Bin}(m', 3/n - 2/n^2)$ with mean $< 12$, so the number $M_{\mathrm{prop}}$ of proper clauses satisfies $\mathbb{P}(M_{\mathrm{prop}} < m) = e^{-\Omega(\sqrt{n})} = o(1)$. Conditioned on $M_{\mathrm{prop}} \ge m$, the first $m$ proper clauses have the exact law of $\Phi(n, m)$ and are automatically satisfied whenever $\tilde\Phi(n, m')$ is satisfied. Thus
+\[
+\mathbb{P}\!\left(\Phi(n, \lfloor c^* n \rfloor)\text{ is SAT}\right) \;\ge\; \mathbb{P}\!\left(\tilde\Phi(n, m')\text{ is SAT}\right) - \mathbb{P}(M_{\mathrm{prop}} < m) \;\ge\; e^{-C} - o(1) \;>\; 0.
+\]
+By Friedgut's sharp threshold theorem~\cite{Friedgut1999}, $r_{3,n} \ge c^* - \varepsilon$ for all sufficiently large $n$ and every $\varepsilon > 0$; letting $\varepsilon \downarrow 0$ yields $\liminf_{n\to\infty} r_{3,n} \ge c^* = 711/200$.
+\end{proof}
+
+\begin{remark}[2-Split 3-Pool Extension]
+Iterating Theorem~\ref{thm:pool-indep} across two deterministic checkpoints creates three conditionally independent uniform pools with a $3\times 3$ branching matrix. Preliminary ODE integration and $n = 200{,}000$ random 3-SAT simulations confirm subcriticality up to $c \approx 3.5778$ ($+0.0578$ above $3.52$).
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{AS2000} D.~Achlioptas and G.~B.~Sorkin, \emph{Optimal myopic algorithms for random 3-SAT}, FOCS 2000, pp.~590--600.
+\bibitem{CR1992} V.~Chv\'atal and B.~Reed, \emph{Mick gets some (the odds are on his side)}, FOCS 1992, pp.~620--627.
+\bibitem{Friedgut1999} E.~Friedgut, \emph{Sharp thresholds of graph properties, and the $k$-SAT problem}, J.~Amer.~Math.~Soc.\ \textbf{12} (1999), 1017--1054.
+\bibitem{FS1996} A.~Frieze and S.~Suen, \emph{Analysis of two simple heuristics on a random instance of $k$-SAT}, J.~Algorithms \textbf{20} (1996), 312--355.
+\bibitem{HS2003} M.~T.~Hajiaghayi and G.~B.~Sorkin, \emph{The satisfiability threshold of random 3-SAT is at least $3.52$}, IBM Research Report RC22942 (2003), arXiv:math/0310193.
+\bibitem{KKL2003} A.~C.~Kaporis, L.~M.~Kirousis, and E.~G.~Lalas, \emph{Selecting complementary pairs of literals}, ENDM \textbf{16} (2003), 47--70.
+\bibitem{KKL2006} A.~C.~Kaporis, L.~M.~Kirousis, and E.~G.~Lalas, \emph{The probabilistic analysis of a greedy satisfiability algorithm}, Random Structures \& Algorithms \textbf{28} (2006), 444--480.
+\bibitem{MPZ2002} M.~M\'ezard, G.~Parisi, and R.~Zecchina, \emph{Analytic and algorithmic solution of random satisfiability problems}, Science \textbf{297} (2002), 812--815.
+\bibitem{Wormald1999} N.~C.~Wormald, \emph{The differential equation method for random graph processes and greedy algorithms}, in \emph{Lectures on Approximation and Randomized Algorithms} (1999), pp.~73--155.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,401 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Dom}{\operatorname{Dom}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\RCD}{\mathsf{RCD}}
+
+\title[Sharp Cheeger--Buser Transfer and KLS Constant Bounds]{Sharp Cheeger--Buser Transfer for Log-Concave Measures and Improved Upper Bounds on the KLS Constant}
+
+\author{Research Note --- Constant \texttt{20c} Bundle}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We establish two sharp universal Buser-type inequalities relating the inverse Cheeger constant $\psi_\mu = 1/h_\mu$ and the Poincar\'e constant $C_P(\mu) = 1/\lambda_1(\mu)$ of every log-concave probability measure $\mu$ on $\R^n$ (and more generally every $\RCD(0,\infty)$ probability metric measure space). First, an elementary four-line heat-semigroup argument using no spectral theory proves the closed-form bound
+\[
+\psi_\mu^2 \;\le\; \frac{8}{\pi}\,C_P(\mu) \;\approx\; 2.546479\,C_P(\mu),
+\]
+improving the De Ponti--Mondino constant $\frac{4}{\pi}\inf_{T>0}\frac{T}{(1-e^{-T})^2} \approx 3.126322 < \pi$. Second, viewing the heat-flow transfer as a semi-infinite linear program over nonnegative spectral-time weights yields a compact $K=5$ exact rational certificate proving
+\[
+\psi_\mu^2 \;\le\; 2.519472\,C_P(\mu) \;<\; 2.5195\,C_P(\mu),
+\]
+within $2.11\%$ of the sharp one-dimensional uniform lower bound $\pi^2/4 \approx 2.467401$ (within $1.05\%$ on $\psi_\mu/\sqrt{C_P(\mu)}$). Combined with the dimension-free Poincar\'e bound $C_P(\mu)\le 25$ of Balasubramanian--Kasiviswanathan~\cite{BK2026}, this lowers the explicit Kannan--Lov\'asz--Simonovits (KLS) constant $C_{20c}$ from $5\sqrt{\pi}\approx 8.86227$ to $10\sqrt{2/\pi} < 7.9789$ (closed-form) and $< 7.9365$ (certified); combined with Hongru Zhao's Lean~4 bound $C_P(\mu)\le 13810833/10^6$~\cite{Zhao2026}, it yields $C_{20c} < 5.9304$ (closed-form) and $< 5.8989$ (certified). The certificate and all rational bounds are independently verified with zero floating-point arithmetic in Python, C11, and standalone zero-Mathlib Lean~4.36.0.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+Let $\mu$ be a log-concave probability measure on $\R^n$, that is, $\mu((1-\theta)A + \theta B) \ge \mu(A)^{1-\theta}\mu(B)^\theta$ for all Borel sets $A,B\subset\R^n$ and $\theta\in(0,1)$. By Borell's theorem~\cite{Bor1975}, whenever $\mu$ is not supported on a proper affine hyperplane it is absolutely continuous with respect to Lebesgue measure $\mathcal{L}^n$ and has density $d\mu(x) = e^{-V(x)}\,dx$ with $V:\R^n\to(-\infty,+\infty]$ convex and lower semicontinuous.
+
+For a Borel set $A\subset\R^n$ and $\varepsilon>0$, let $A^\varepsilon := \{x\in\R^n : \dist(x,A) < \varepsilon\}$ and $A_\varepsilon := \{x\in\R^n : \dist(x,A) \le \varepsilon\}$, and define the outer Minkowski boundary measures
+\[
+\mu_{\mathrm{open}}^+(A) := \liminf_{\varepsilon\to 0^+}\frac{\mu(A^\varepsilon)-\mu(A)}{\varepsilon}
+\;\le\;
+\mu^+(A) := \liminf_{\varepsilon\to 0^+}\frac{\mu(A_\varepsilon)-\mu(A)}{\varepsilon}.
+\]
+The Cheeger constant and inverse Cheeger constant of $\mu$ are
+\[
+h_\mu := \inf_{\substack{A\text{ Borel}\\ 0<\mu(A)<1}}\frac{\mu^+(A)}{\min(\mu(A),1-\mu(A))},
+\qquad
+\psi_\mu := \frac{1}{h_\mu}.
+\]
+The Poincar\'e constant $C_P(\mu)$ is the smallest $C\ge 0$ such that
+\[
+\Var_\mu(f) := \int_{\R^n} f^2\,d\mu - \left(\int_{\R^n} f\,d\mu\right)^2 \;\le\; C\int_{\R^n} |\nabla f|^2\,d\mu
+\]
+for all locally Lipschitz $f\in L^2(\mu)$, with spectral gap $\lambda_1(\mu) := 1/C_P(\mu)$.
+
+By Cheeger's inequality, $C_P(\mu)\le 4\psi_\mu^2$ holds in full generality. Conversely, for log-concave measures (and more generally $\RCD(0,\infty)$ spaces), Buser-type inequalities bound $\psi_\mu^2$ by a universal multiple of $C_P(\mu)$: Ledoux~\cite{Led2004} proved $\psi_\mu \le 6\sqrt{C_P(\mu)}$ via heat-semigroup $L^1$-regularization (see also E.~Milman~\cite{Mil2009}), and De Ponti--Mondino~\cite{DM2021} sharpened the constant to
+\begin{equation}\label{eq:DM}
+\psi_\mu^2 \;\le\; \frac{4}{\pi}\inf_{T>0}\frac{T}{(1-e^{-T})^2}\,C_P(\mu)
+\;\approx\; 3.126322\,C_P(\mu) \;<\; \pi\,C_P(\mu).
+\end{equation}
+The bound $\psi_\mu^2 \le \pi C_P(\mu)$ was cited in Klartag~\cite[eq.~(1.4)]{K2023} and used together with the breakthrough $C_P(\mu)\le 25$ of Balasubramanian--Kasiviswanathan~\cite{BK2026} to obtain $C_{20c} := \sup_{n\ge 1}\sup_{\mu\text{ iso.\ l.c.}}\psi_\mu \le 5\sqrt{\pi}\approx 8.86227$.
+
+Our main theorems sharpen~\eqref{eq:DM} in two stages.
+
+\begin{theorem}[Closed-form elementary Cheeger--Buser transfer]\label{thm:closed}
+Let $\mu$ be any log-concave probability measure on $\R^n$ with $C_P(\mu)\in(0,\infty)$. Then for every Borel set $A\subset\R^n$,
+\begin{equation}\label{eq:var-thm1}
+\mu(A)\big(1-\mu(A)\big) \;\le\; \sqrt{\frac{2\,C_P(\mu)}{\pi}}\,\mu_{\mathrm{open}}^+(A) \;\le\; \sqrt{\frac{2\,C_P(\mu)}{\pi}}\,\mu^+(A),
+\end{equation}
+and consequently
+\begin{equation}\label{eq:cheeger-thm1}
+\psi_\mu^2 \;\le\; \frac{8}{\pi}\,C_P(\mu) \;<\; 2.5465\,C_P(\mu).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Spectral-weighted Cheeger--Buser transfer]\label{thm:weighted}
+Let $\mu$ be any log-concave probability measure on $\R^n$ with $C_P(\mu)\in(0,\infty)$. There exists an explicit nonnegative weight $w = w_0\,\mathbf{1}_{[0,a]}(s)\,ds + \sum_{k=1}^5 c_k\,\delta_{s_k}(ds)$ with rational parameters (Table~\ref{tab:cert}) satisfying $\Phi_w(u) := w_0(1-e^{-au}) + \sum_{k=1}^5 c_k u e^{-s_k u} \ge 1$ for all $u\ge 1$ and $I(w) := 2w_0\sqrt{a} + \sum_{k=1}^5 c_k/\sqrt{s_k} \le 2813388248674\cdot 10^{-12}$. Consequently, for every Borel set $A\subset\R^n$,
+\begin{equation}\label{eq:var-thm2}
+\mu(A)\big(1-\mu(A)\big) \;\le\; \frac{I(w)}{2\sqrt{\pi}}\sqrt{C_P(\mu)}\,\mu_{\mathrm{open}}^+(A),
+\end{equation}
+and therefore
+\begin{equation}\label{eq:cheeger-thm2}
+\psi_\mu^2 \;\le\; \frac{I(w)^2}{\pi}\,C_P(\mu) \;\approx\; 2.51947159\,C_P(\mu) \;<\; \frac{25195}{10000}\,C_P(\mu).
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Sharpness and $\RCD(0,\infty)$ generality]
+For the one-dimensional uniform distribution $\mu = U[0,1]$, one has $C_P(\mu) = 1/\pi^2$ and $h_\mu = 2$, hence $\psi_\mu^2/C_P(\mu) = \pi^2/4 \approx 2.467401$. Thus Theorem~\ref{thm:weighted} lies within $2.11\%$ of the sharp universal constant on $\psi_\mu^2/C_P(\mu)$ (and within $1.05\%$ on $\psi_\mu/\sqrt{C_P(\mu)}$). Moreover, as noted in Section~\ref{sec:rcd}, both Theorem~\ref{thm:closed} and Theorem~\ref{thm:weighted} hold verbatim on every $\RCD(0,\infty)$ probability metric measure space.
+\end{remark}
+
+\begin{corollary}[Improved upper bounds on the KLS constant $C_{20c}$]\label{cor:kls}
+\begin{enumerate}
+\item Combining Theorems~\ref{thm:closed} and~\ref{thm:weighted} with $C_P(\mu)\le 25$ for every isotropic log-concave measure~\cite[Theorem~1.1]{BK2026} yields
+\[
+C_{20c} \;\le\; 10\sqrt{\frac{2}{\pi}} \;<\; 7.9789 \quad\text{(Theorem~\ref{thm:closed})},
+\qquad
+C_{20c} \;<\; 7.9365 \quad\text{(Theorem~\ref{thm:weighted})}.
+\]
+\item Conditioned on Hongru Zhao's Lean~4 formalization~\cite{Zhao2026} giving $C_P(\mu)\le 13810833/1000000$ for every isotropic log-concave measure, Theorems~\ref{thm:closed} and~\ref{thm:weighted} yield
+\[
+C_{20c} \;<\; 5.9304 \quad\text{(Theorem~\ref{thm:closed})},
+\qquad
+C_{20c} \;<\; 5.8989 \quad\text{(Theorem~\ref{thm:weighted})}.
+\]
+\end{enumerate}
+\end{corollary}
+
+\section{Smooth Regularization and the Bakry--Ledoux Gradient Bound}
+
+Let $\gamma_\delta = \mathcal{N}(0,\delta^2 I_n)$ for $\delta > 0$, and let $\mu_\delta := \mu * \gamma_\delta$.
+
+\begin{lemma}[Properties of $\mu_\delta$]\label{lem:smooth}
+For every log-concave probability measure $\mu$ on $\R^n$ and $\delta>0$:
+\begin{enumerate}
+\item $d\mu_\delta(x) = e^{-V_\delta(x)}\,dx$ with $V_\delta\in C^\infty(\R^n)$ and $0 \preceq D^2 V_\delta(x) \preceq \delta^{-2} I_n$ for all $x\in\R^n$.
+\item $C_P(\mu_\delta) \le C_P(\mu) + \delta^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The convolution density $e^{-V_\delta(x)} = (2\pi\delta^2)^{-n/2}\int e^{-|x-y|^2/(2\delta^2)}\,d\mu(y)$ is strictly positive and $C^\infty$. Letting $Y\sim\mu$ and $G\sim\mathcal{N}(0,I_n)$ be independent with $X = Y + \delta G\sim\mu_\delta$, direct differentiation gives
+\[
+\nabla V_\delta(x) = \frac{x - \E[Y\mid X=x]}{\delta^2},
+\qquad
+D^2 V_\delta(x) = \frac{1}{\delta^2}I_n - \frac{1}{\delta^4}\Cov(Y\mid X=x).
+\]
+Since $\Cov(Y\mid X=x)\succeq 0$, $D^2 V_\delta(x)\preceq \delta^{-2}I_n$. By the Pr\'ekopa--Leindler theorem, $\mu_\delta = \mu*\gamma_\delta$ is log-concave, so $D^2 V_\delta(x)\succeq 0$.
+
+(2) For any $h\in C_c^\infty(\R^n)$, the law of total variance yields
+\[
+\Var(h(Y+\delta G)) = \E_Y[\Var_G(h(Y+\delta G))] + \Var_Y(\E_G[h(Y+\delta G)]).
+\]
+By the Gaussian Poincar\'e inequality ($C_P(\gamma_\delta)=\delta^2$), the first term is at most $\delta^2\E[|\nabla h(Y+\delta G)|^2]$. For $\bar{h}(y) := \E_G[h(y+\delta G)]$, Jensen's inequality gives $|\nabla\bar{h}(y)|^2 \le \E_G[|\nabla h(y+\delta G)|^2]$, so the Poincar\'e inequality for $\mu$ bounds the second term by $C_P(\mu)\E[|\nabla h(Y+\delta G)|^2]$. Summing and using density of $C_c^\infty(\R^n)$ in $H^1(\mu_\delta)$ gives $C_P(\mu_\delta)\le C_P(\mu)+\delta^2$.
+\end{proof}
+
+Fix $\delta > 0$ and write $\nu := \mu_\delta$, $V := V_\delta$. Consider the symmetric diffusion generator
+\[
+L u := \Delta u - \langle \nabla V, \nabla u \rangle,
+\]
+satisfying $\int (-Lu)v\,d\nu = \int \langle\nabla u,\nabla v\rangle\,d\nu$ for $u,v\in C_c^\infty(\R^n)$. Since $0\preceq D^2 V\preceq \delta^{-2}I_n$, the drift $-\nabla V$ is smooth and globally $\delta^{-2}$-Lipschitz; hence $L$ is essentially self-adjoint on $C_c^\infty(\R^n)$ in $L^2(\nu)$~\cite[Theorem~3.2.1]{BGL2014}, and its Markov semigroup $H_t := e^{tL}$ admits the stochastic representation $H_t u(x) = \E[u(X_t^x)]$, where $dX_t^x = \sqrt{2}\,dB_t - \nabla V(X_t^x)\,dt$, $X_0^x = x$. Differentiating in $x$ along $v\in\R^n$, the Jacobian $J_t(x) := D_x X_t^x$ satisfies $\frac{d}{dt}|J_t v|^2 = -2\langle J_t v, D^2 V(X_t^x) J_t v\rangle \le 0$, so $\|J_t(x)\|_\op \le 1$ a.s.\ and
+\begin{equation}\label{eq:grad-comm}
+|\nabla H_t u(x)| = |\E[J_t(x)^\top\nabla u(X_t^x)]| \;\le\; H_t(|\nabla u|)(x) \qquad \forall\,u\in C_b^1(\R^n),\; t\ge 0.
+\end{equation}
+
+Let $\varphi(t) := (2\pi)^{-1/2}e^{-t^2/2}$, $\Phi(t) := \int_{-\infty}^t\varphi(u)\,du$, and let $\mathcal{I}(p) := \varphi(\Phi^{-1}(p))$ on $(0,1)$ with $\mathcal{I}(0)=\mathcal{I}(1)=0$. Then $\mathcal{I}'(p) = -\Phi^{-1}(p)$, $\mathcal{I}(p)\mathcal{I}''(p) = -1$, and $\mathcal{I}(p)^2 \le \mathcal{I}(1/2)^2 = (2\pi)^{-1}$.
+
+\begin{lemma}[Bakry--Ledoux gradient bound~\cite{BL1996,BGL2014,DM2021}]\label{lem:BL}
+For $\nu = \mu_\delta$ and every $f\in C_c^\infty(\R^n,[0,1])$,
+\begin{equation}\label{eq:BL}
+\|\nabla H_s f\|_{L^\infty(\R^n)} \;\le\; \frac{1}{\sqrt{4\pi s}} \qquad \forall\, s > 0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $s>0$, $x\in\R^n$, and $\eta\in(0,1/4)$. Set $f_\eta := (1-2\eta)f + \eta \in [\eta,1-\eta]$ and $g_r := H_{s-r} f_\eta$ for $r\in[0,s]$. By the Markov property, $g_r\in[\eta,1-\eta]$ everywhere, so $\mathcal{I}$ is smooth with bounded derivatives and strictly positive on the range of $g_r$. Differentiating $\psi(r) := H_r(\mathcal{I}(g_r))(x)$ using $\partial_r g_r = -L g_r$, $L(\mathcal{I}(g_r)) = \mathcal{I}'(g_r)Lg_r + \mathcal{I}''(g_r)|\nabla g_r|^2$, and $\mathcal{I}\mathcal{I}'' = -1$ gives
+\[
+\psi'(r) = H_r\big(\mathcal{I}''(g_r)|\nabla g_r|^2\big)(x) = -H_r\!\left(\frac{|\nabla g_r|^2}{\mathcal{I}(g_r)}\right)\!(x).
+\]
+By Cauchy--Schwarz for the probability kernel $H_r(x,\cdot)$ and~\eqref{eq:grad-comm},
+\[
+-\frac{d}{dr}\big[\psi(r)^2\big]
+= 2\,H_r(\mathcal{I}(g_r))(x)\,H_r\!\left(\frac{|\nabla g_r|^2}{\mathcal{I}(g_r)}\right)\!(x)
+\;\ge\; 2\big[H_r(|\nabla g_r|)(x)\big]^2
+\;\ge\; 2\,|\nabla H_r g_r(x)|^2
+= 2\,|\nabla H_s f_\eta(x)|^2.
+\]
+Integrating $r$ over $[0,s]$ yields
+\[
+2s\,|\nabla H_s f_\eta(x)|^2 \;\le\; \psi(0)^2 - \psi(s)^2 \;\le\; \mathcal{I}(H_s f_\eta(x))^2 \;\le\; \frac{1}{2\pi},
+\]
+so $|\nabla H_s f_\eta(x)| \le (4\pi s)^{-1/2}$. Since $\nabla H_s f_\eta = (1-2\eta)\nabla H_s f$, letting $\eta\to 0^+$ gives~\eqref{eq:BL}.
+\end{proof}
+
+\begin{lemma}[Energy derivative bound]\label{lem:energy}
+For $\nu = \mu_\delta$ and $f\in C_c^\infty(\R^n,[0,1])$, let $f_0 := f - \int f\,d\nu$ and $E(s) := \|H_{s/2} f_0\|_{L^2(\nu)}^2 = \langle f_0, H_s f_0\rangle_{L^2(\nu)}$. Then $E(0) = \Var_\nu(f)$ and, for every $s > 0$,
+\begin{equation}\label{eq:Eprime}
+-E'(s) = \int_{\R^n} |\nabla H_{s/2} f_0|^2\,d\nu = \int_{\R^n} \langle\nabla f, \nabla H_s f\rangle\,d\nu \;\le\; \frac{1}{\sqrt{4\pi s}}\int_{\R^n} |\nabla f|\,d\nu.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $f\in C_c^\infty(\R^n)$ and $V\in C^\infty(\R^n)$, we have $f_0\in\Dom(L)$. By self-adjointness of $H_t$ and integration by parts (boundary terms vanish because $\supp(f)$ is compact),
+\[
+-E'(s) = \langle f_0, (-L) H_s f_0\rangle = \langle (-L) H_{s/2} f_0, H_{s/2} f_0\rangle = \int |\nabla H_{s/2} f_0|^2\,d\nu,
+\]
+and also $-E'(s) = \langle (-L) f_0, H_s f_0\rangle = \int \langle\nabla f,\nabla H_s f\rangle\,d\nu \le \|\nabla H_s f\|_\infty \int |\nabla f|\,d\nu \le (4\pi s)^{-1/2}\int|\nabla f|\,d\nu$ by Lemma~\ref{lem:BL}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:closed} and Theorem~\ref{thm:weighted} (Smooth Case)}
+
+\begin{proposition}[Smooth case of Theorem~\ref{thm:closed}]\label{prop:thm1}
+For $\nu=\mu_\delta$ and every $f\in C_c^\infty(\R^n,[0,1])$,
+\begin{equation}\label{eq:prop1}
+\Var_\nu(f) \;\le\; \sqrt{\frac{2\,C_P(\nu)}{\pi}}\int_{\R^n} |\nabla f|\,d\nu.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For any $T>0$, integrating~\eqref{eq:Eprime} on $(0,T)$ yields
+\[
+E(0) - E(T) = \int_0^T (-E'(s))\,ds \;\le\; \sqrt{\frac{T}{\pi}}\int_{\R^n} |\nabla f|\,d\nu.
+\]
+Since $\int H_{T/2} f_0\,d\nu = 0$, the Poincar\'e inequality applied to $H_{T/2} f_0$ and~\eqref{eq:Eprime} at $s=T$ give
+\[
+E(T) = \Var_\nu(H_{T/2} f_0) \;\le\; C_P(\nu)\int_{\R^n} |\nabla H_{T/2} f_0|^2\,d\nu = C_P(\nu)(-E'(T)) \;\le\; \frac{C_P(\nu)}{2\sqrt{\pi T}}\int_{\R^n} |\nabla f|\,d\nu.
+\]
+Adding the two inequalities cancels $E(T)$: $\Var_\nu(f) \le \big(\sqrt{T/\pi} + C_P(\nu)/(2\sqrt{\pi T})\big)\int|\nabla f|\,d\nu$. Choosing $T = C_P(\nu)/2$ yields~\eqref{eq:prop1}.
+\end{proof}
+
+\begin{proposition}[Spectral-weighted functional inequality]\label{prop:thm2}
+Let $w_0, a > 0$ and $(s_k, c_k)\in(0,\infty)^2$ ($k=1,\dots,K$). Set
+\[
+\Phi_w(u) := w_0(1 - e^{-au}) + \sum_{k=1}^K c_k\,u\,e^{-s_k u},
+\qquad
+I(w) := 2w_0\sqrt{a} + \sum_{k=1}^K \frac{c_k}{\sqrt{s_k}}.
+\]
+If $\Phi_w(u)\ge 1$ for all $u\ge 1$, then for $\nu=\mu_\delta$ and every $f\in C_c^\infty(\R^n,[0,1])$,
+\begin{equation}\label{eq:prop2}
+\Var_\nu(f) \;\le\; \frac{I(w)}{2\sqrt{\pi}}\sqrt{C_P(\nu)}\int_{\R^n} |\nabla f|\,d\nu.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $A := -L|_{L^2_0(\nu)}$, which is nonnegative and self-adjoint on $L^2_0(\nu) := \{g\in L^2(\nu) : \int g\,d\nu=0\}$ with spectrum contained in $[\lambda_1,\infty)$, $\lambda_1 := 1/C_P(\nu) > 0$ (no discreteness of the spectrum is assumed). By the spectral theorem, there exists a finite nonnegative Borel measure $\nu_f$ on $[\lambda_1,\infty)$ with $\nu_f([\lambda_1,\infty)) = \|f_0\|_2^2 = \Var_\nu(f)$ such that
+\[
+E(s) = \int_{[\lambda_1,\infty)} e^{-s\lambda}\,d\nu_f(\lambda) \quad(s\ge 0),
+\qquad
+-E'(s') = \int_{[\lambda_1,\infty)} \lambda e^{-s'\lambda}\,d\nu_f(\lambda) \quad(s' > 0).
+\]
+Setting $a' := a C_P(\nu)$ and $s_k' := s_k C_P(\nu)$, we have $\lambda C_P(\nu)\ge 1$ on $\supp(\nu_f)$, so
+\[
+w_0\big(E(0)-E(a')\big) + \sum_{k=1}^K c_k C_P(\nu)(-E'(s_k'))
+= \int_{[\lambda_1,\infty)} \Phi_w(\lambda C_P(\nu))\,d\nu_f(\lambda) \;\ge\; \Var_\nu(f).
+\]
+Upper-bounding the left-hand side term by term using~\eqref{eq:Eprime} gives
+\[
+w_0\int_0^{a'} \frac{ds}{\sqrt{4\pi s}} + \sum_{k=1}^K \frac{c_k C_P(\nu)}{\sqrt{4\pi s_k C_P(\nu)}}
+= \frac{1}{2\sqrt{\pi}}\left(2w_0\sqrt{a} + \sum_{k=1}^K\frac{c_k}{\sqrt{s_k}}\right)\sqrt{C_P(\nu)}
+= \frac{I(w)}{2\sqrt{\pi}}\sqrt{C_P(\nu)}
+\]
+times $\int|\nabla f|\,d\nu$, proving~\eqref{eq:prop2}.
+\end{proof}
+
+\begin{remark}
+In Proposition~\ref{prop:thm2}, De Ponti--Mondino~\eqref{eq:DM} corresponds to $K=0$ ($w_0=(1-e^{-a})^{-1}$), while Proposition~\ref{prop:thm1} corresponds to $K=1$ with $w_0=1$, $a=s_1=1/2$, $c_1=1$ ($\Phi_w(u)=1+(u-1)e^{-u/2}\ge 1$, $I(w)=2\sqrt{2}$).
+\end{remark}
+
+\section{Exact Rational Certificate for Theorem~\ref{thm:weighted}}
+
+To certify $\Phi_w(u)\ge 1$ for all $u\ge 1$ rigorously without floating-point arithmetic, we combine a tail bound for $u\ge U_{\max}$ (automatic whenever $w_0>1$) with a second-order curvature estimate on finitely many subintervals of $[1, U_{\max}]$.
+
+\begin{lemma}[Second-order secant-curvature bound]\label{lem:secant}
+Let $F\in C^2([L,R])$ satisfy $F''(t)\le M$ on $[L,R]$ with $M\ge 0$. Then
+\[
+F(u) \;\ge\; \min(F(L), F(R)) - \frac{M}{8}(R-L)^2 \qquad \forall\,u\in[L,R].
+\]
+For $\Phi_w$ on $[L,R]\subset[0,\infty)$, this holds with
+\[
+M(L,R) := \sum_{\substack{1\le k\le K\\ s_k R > 2}} c_k s_k(s_k R - 2)\,e^{-s_k L}.
+\]
+\end{lemma}
+
+\begin{proof}
+The function $H(u) := F(u) + \frac{M}{2}(u-L)(R-u)$ satisfies $H'' = F'' - M \le 0$ on $[L,R]$, hence is concave and satisfies $H(u)\ge \min(H(L),H(R)) = \min(F(L),F(R))$. Since $(u-L)(R-u)\le \frac{1}{4}(R-L)^2$, the first claim follows. For $\Phi_w$, we have $\Phi_w''(t) = -w_0 a^2 e^{-at} + \sum_{k=1}^K c_k s_k (s_k t - 2)e^{-s_k t}$; dropping the nonpositive boxcar term and all terms with $s_k R \le 2$, and bounding $(s_k t - 2)e^{-s_k t} \le (s_k R - 2)e^{-s_k L}$ when $s_k R > 2$, gives $\Phi_w''(t)\le M(L,R)$ on $[L,R]$.
+\end{proof}
+
+\begin{table}[h]
+\centering
+\caption{Exact rational $K=5$ spectral certificate (\texttt{cert\_20c\_buser.json}) at fixed-point scale $S=10^{12}$, $U_{\max}=2029$.}
+\label{tab:cert}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Parameter & Exact Rational & Decimal & Exact Upper Witness ($\times 10^{12}$) \\
+\midrule
+$w_0$ & $500551/500000$ & $1.001102$ & --- \\
+$a$ & $1679/500000$ & $0.003358$ & $\sqrt{a} \le 57948252778 / 10^{12}$ \\
+$(s_1,c_1)$ & $(45303/100000,\, 1329263/1000000)$ & $(0.45303,\, 1.329263)$ & $1/\sqrt{s_1} \le 1485718457861 / 10^{12}$ \\
+$(s_2,c_2)$ & $(881/10000,\, 121503/1000000)$ & $(0.0881,\, 0.121503)$ & $1/\sqrt{s_2} \le 3369085602647 / 10^{12}$ \\
+$(s_3,c_3)$ & $(2707/100000,\, 29373/1000000)$ & $(0.02707,\, 0.029373)$ & $1/\sqrt{s_3} \le 6077932493144 / 10^{12}$ \\
+$(s_4,c_4)$ & $(99/10000,\, 577/62500)$ & $(0.0099,\, 0.009232)$ & $1/\sqrt{s_4} \le 10050378152593 / 10^{12}$ \\
+$(s_5,c_5)$ & $(441/100000,\, 111/40000)$ & $(0.00441,\, 0.002775)$ & $1/\sqrt{s_5} \le 15058465048421 / 10^{12}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Using the parameters of Table~\ref{tab:cert} and a 96-subinterval rational partition $1 = u_0 < u_1 < \dots < u_{96} = 2029$:
+\begin{enumerate}
+\item For all $u\ge 2029$, $\Phi_w(u)\ge w_0(1-e^{-2029 a}) \ge 1000001819040\cdot 10^{-12} > 1$.
+\item On every subinterval $[u_j,u_{j+1}]$ ($0\le j\le 95$), Lemma~\ref{lem:secant} evaluated via exact directed-rounding range reduction and degree-5/6 alternating Taylor bounds for $e^{-y}$ ($0\le y\le 1/8$) certifies $\min_{u\in[u_j,u_{j+1}]}\Phi_w(u) \ge 1000000333789\cdot 10^{-12} > 1$ (minimum attained at $j=70$, $[522,534]$).
+\item Exact integer squaring of the witnesses in Table~\ref{tab:cert} proves $I(w)\le I_{\mathrm{ub}} := 2813388248674\cdot 10^{-12}$. Combined with Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ giving $\pi > \pi_{\mathrm{lb}} := 314159265358\cdot 10^{-11}$, exact integer cross-multiplication proves $I(w)^2/\pi < I_{\mathrm{ub}}^2/\pi_{\mathrm{lb}} < 25195/10000 = 2.5195$, together with all four bounds of Corollary~\ref{cor:kls}.
+\end{enumerate}
+
+All steps (1)--(3) are independently verified with zero floating-point arithmetic by \texttt{verify\_20c\_exact.py} (Python stdlib \texttt{int}/\texttt{Fraction}, 12/12 tamper rejections), \texttt{verify\_20c\_exact.c} (C11 \texttt{u128}/\texttt{u256}, 12/12 tamper rejections), and \texttt{KlsBuserCore.lean} (standalone zero-Mathlib Lean~4.36.0, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms).
+
+\section{Passage to General Log-Concave Measures and Borel Sets}\label{sec:general}
+
+\begin{proof}[Proof of Theorems~\ref{thm:closed} and~\ref{thm:weighted}]
+Let $C_{\mathrm{tr}}\in\{8/\pi,\, I(w)^2/\pi\}$ denote the transfer constant of Proposition~\ref{prop:thm1} or Proposition~\ref{prop:thm2}.
+
+\emph{Step 1 (Affine-hull reduction).} If $\mu$ is supported on a proper affine subspace $E\subsetneq\R^n$ of dimension $k\ge 1$, identifying $E\cong\R^k$ preserves $C_P(\mu)$, $\mu_{\mathrm{open}}^+(A)$, and $\mu^+(A)$. Thus we may assume $\mu$ is full-dimensional, hence $\mu\ll\mathcal{L}^n$ by Borell's theorem.
+
+\emph{Step 2 ($\delta\to 0^+$ for smooth compactly supported tests).} Fix $f\in C_c^\infty(\R^n,[0,1])$. Applying Proposition~\ref{prop:thm1} or~\ref{prop:thm2} to $\mu_\delta = \mu*\gamma_\delta$ together with Lemma~\ref{lem:smooth}(2) gives
+\[
+\Var_{\mu_\delta}(f) \;\le\; \frac{\sqrt{C_{\mathrm{tr}}(C_P(\mu)+\delta^2)}}{2}\int_{\R^n} |\nabla f|\,d\mu_\delta.
+\]
+Since $f$, $f^2$, and $|\nabla f|$ are bounded and continuous and $\mu_\delta\Rightarrow\mu$ weakly as $\delta\to 0^+$, taking $\delta\to 0^+$ yields $\Var_\mu(f)\le \frac{1}{2}\sqrt{C_{\mathrm{tr}}C_P(\mu)}\int|\nabla f|\,d\mu$ for all $f\in C_c^\infty(\R^n,[0,1])$.
+
+\emph{Step 3 (Globally Lipschitz tests).} Let $g:\R^n\to[0,1]$ be globally $L$-Lipschitz. Choose a standard mollifier $\rho_\eta(x)=\eta^{-n}\rho(x/\eta)$ and smooth cutoffs $\chi_R\in C_c^\infty(\R^n,[0,1])$ with $\chi_R\equiv 1$ on $B(0,R)$, $\chi_R\equiv 0$ outside $B(0,2R)$, and $|\nabla\chi_R|\le 2/R$. Applying Step~2 to $f_{R,\eta}:=\chi_R(g*\rho_\eta)\in C_c^\infty(\R^n,[0,1])$ and sending $R\to\infty$ by dominated convergence yields $\Var_\mu(g*\rho_\eta)\le \frac{1}{2}\sqrt{C_{\mathrm{tr}}C_P(\mu)}\int|\nabla(g*\rho_\eta)|\,d\mu$. As $\eta\to 0^+$, $g*\rho_\eta\to g$ uniformly, while $\nabla(g*\rho_\eta)=(\nabla g)*\rho_\eta\to\nabla g$ $\mathcal{L}^n$-a.e.\ (hence $\mu$-a.e.\ since $\mu\ll\mathcal{L}^n$) with uniform bound $L$. Dominated convergence gives
+\[
+\Var_\mu(g) \;\le\; \frac{\sqrt{C_{\mathrm{tr}}C_P(\mu)}}{2}\int_{\R^n} |\nabla g|\,d\mu.
+\]
+
+\emph{Step 4 (Outer Minkowski boundary transfer).} Let $A\subset\R^n$ be Borel. If $\mu(\overline{A}) > \mu(A)$, then $\mu(A^\varepsilon)-\mu(A)\ge \mu(\overline{A})-\mu(A)>0$ for all $\varepsilon>0$, so $\mu_{\mathrm{open}}^+(A)=\mu^+(A)=+\infty$ and~\eqref{eq:var-thm1}/\eqref{eq:var-thm2} are trivial. Otherwise $\mu(\overline{A})=\mu(A)$. Apply Step~3 to the $\varepsilon^{-1}$-Lipschitz function $g_\varepsilon(x):=\max(0, 1 - \dist(x,A)/\varepsilon)\in[0,1]$. By Rademacher's theorem and gradient locality, $\nabla g_\varepsilon=0$ $\mathcal{L}^n$-a.e.\ on $\overline{A}\cup(\R^n\setminus A^\varepsilon)$ and $|\nabla g_\varepsilon|\le\varepsilon^{-1}$ on $A^\varepsilon\setminus\overline{A}$. Since $\mu\ll\mathcal{L}^n$,
+\[
+\Var_\mu(g_\varepsilon) \;\le\; \frac{\sqrt{C_{\mathrm{tr}}C_P(\mu)}}{2}\cdot\frac{\mu(A^\varepsilon\setminus\overline{A})}{\varepsilon}
+= \frac{\sqrt{C_{\mathrm{tr}}C_P(\mu)}}{2}\cdot\frac{\mu(A^\varepsilon)-\mu(A)}{\varepsilon}.
+\]
+As $\varepsilon\to 0^+$, $g_\varepsilon\to\mathbf{1}_{\overline{A}}$ pointwise and hence to $\mathbf{1}_A$ $\mu$-a.e., so $\Var_\mu(g_\varepsilon)\to\mu(A)(1-\mu(A))$ by dominated convergence. Taking $\liminf_{\varepsilon\to 0^+}$ yields~\eqref{eq:var-thm1} and~\eqref{eq:var-thm2}.
+
+\emph{Step 5 (Cheeger constant).} Since $\min(p,1-p)\le 2p(1-p)$ for all $p\in[0,1]$, taking $p=\mu(A)$ yields $\min(\mu(A),1-\mu(A)) \le \sqrt{C_{\mathrm{tr}}C_P(\mu)}\,\mu^+(A)$, i.e., $\psi_\mu^2\le C_{\mathrm{tr}}C_P(\mu)$.
+\end{proof}
+
+\section{Remark on $\RCD(0,\infty)$ Spaces}\label{sec:rcd}
+
+On any $\RCD(0,\infty)$ probability metric measure space $(X,\mathsf{d},\mathfrak{m})$ with $\lambda_1(X)=1/C_P(X)>0$, the heat semigroup $H_s=e^{s\Delta}$ is self-adjoint on $L^2(\mathfrak{m})$ and satisfies $\|\,|D H_s f|\,\|_{L^\infty(\mathfrak{m})}\le (4\pi s)^{-1/2}$ for all measurable $f:X\to[0,1]$ by De Ponti--Mondino~\cite[Proposition~3.1]{DM2021}. Thus Propositions~\ref{prop:thm1} and~\ref{prop:thm2} apply verbatim, giving $\lambda_1(X)\le \frac{8}{\pi}h(X)^2$ and $\lambda_1(X) < 2.5195\,h(X)^2$ for every $\RCD(0,\infty)$ probability space.
+
+\begin{thebibliography}{99}
+
+\bibitem{BGL2014}
+D.~Bakry, I.~Gentil, and M.~Ledoux,
+\emph{Analysis and Geometry of Markov Diffusion Operators},
+Grundlehren Math.\ Wiss., vol.~348, Springer, 2014.
+
+\bibitem{BK2026}
+K.~Balasubramanian and S.~Kasiviswanathan,
+\emph{A dimension-free bound on the Poincar\'e constant of isotropic log-concave measures},
+arXiv:2610.07728v2 (Oct.\ 2026), rev.\ v3 (Nov.\ 2026).
+
+\bibitem{BL1996}
+D.~Bakry and M.~Ledoux,
+\emph{L\'evy--Gromov's isoperimetric inequality for an infinite dimensional diffusion generator},
+Invent.\ Math.\ \textbf{123} (1996), 259--281.
+
+\bibitem{Bob1999}
+S.~G.~Bobkov,
+\emph{Isoperimetric and analytic inequalities for log-concave probability measures},
+Ann.\ Probab.\ \textbf{27} (1999), no.~4, 1903--1921.
+
+\bibitem{Bor1975}
+C.~Borell,
+\emph{Convex set functions in $d$-space},
+Period.\ Math.\ Hungar.\ \textbf{6} (1975), 111--136.
+
+\bibitem{DM2021}
+N.~De Ponti and A.~Mondino,
+\emph{Sharp Cheeger--Buser type inequalities in $\RCD(K,\infty)$-spaces},
+J.\ Geom.\ Anal.\ \textbf{31} (2021), no.~3, 2416--2438 (arXiv:1903.00338).
+
+\bibitem{K2023}
+B.~Klartag,
+\emph{Logarithmic bounds for isoperimetry and slices of convex sets},
+Ars Inveniendi Analytica (2023), Paper No.~4 (arXiv:2303.14938).
+
+\bibitem{Led2004}
+M.~Ledoux,
+\emph{Spectral gap, logarithmic Sobolev constant, and geometric bounds},
+Surveys in Differential Geometry \textbf{IX}, Int.\ Press, 2004, pp.~219--240.
+
+\bibitem{Mil2009}
+E.~Milman,
+\emph{On the role of convexity in isoperimetry, spectral gap and concentration},
+Invent.\ Math.\ \textbf{177} (2009), 1--43.
+
+\bibitem{Zhao2026}
+H.~Zhao,
+\emph{KLS14: Lean~4 proof of $C_P(\mu)\le 13810833/1000000 < 14$ for isotropic log-concave probability measures},
+Zenodo v3.0.0, DOI \texttt{10.5281/zenodo.23516248} (Oct.\ 2026); \url{https://github.com/HongruZhao/KLS15}.
+
+\end{thebibliography}
+
+\end{document}

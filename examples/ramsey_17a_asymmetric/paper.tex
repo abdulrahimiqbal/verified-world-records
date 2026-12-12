@@ -1,0 +1,226 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\mcR}{\mathcal{R}}
+\newcommand{\mcL}{\mathcal{L}}
+\newcommand{\eps}{\varepsilon}
+
+\title{Improving the Diagonal Ramsey Exponential Upper Bound to $3.7589^{k+o(k)}$ via Asymmetric Higher-Moment Book Potentials}
+\author{Antigravity Research Collective}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish the new certified upper bound
+\[
+  C_{17a} := \limsup_{k \to \infty} R(k,k)^{1/k} \le \frac{37589}{10000} = 3.7589 < 3.759,
+\]
+improving on the published bound $4 e^{-0.14 e^{-1}} \approx 3.7992027$ of Gupta--Ndiaye--Norin--Wei (2024, arXiv:2407.19026v2), the recent five-stage smooth bootstrap $3.7707557$ of Song (2026), and the exact infinite-iteration theoretical limit $3.76876$ of the Gupta--Ndiaye--Norin--Wei v2 variational framework.
+
+The improvement comes from replacing the symmetric book-algorithm potential $(d(X,Y) + \delta_{k+t} - p)^r |X||Y|$ in Section~3 of Gupta--Ndiaye--Norin--Wei v2 by the \emph{Asymmetric Higher-Moment Book Potential} $(d(X,Y) + \delta_{k+t} - p)^r |X||Y|^\theta$ ($\theta > 0$). We audit every step of the book-algorithm induction and descent theorem for arbitrary $\theta > 0$, showing that degree regularization, the big blue book lemma, convexity of density, and the red/small-blue branching contradiction carry over verbatim. Even a single constant rational exponent $\theta = \frac{3}{4}$ yields a certified five-stage bound $C_{17a} \le \frac{37604}{10000} = 3.7604 < 3.7605$, while a continuous profile $\Theta(\lambda)$ yields $C_{17a} \le \frac{37589}{10000}$.
+
+Both five-stage smooth $C^\infty$ bootstrap certificates start non-circularly from Gupta--Ndiaye--Norin--Wei v2 Theorem~1 ($F_{0.03}$) and are independently verified with zero floating-point arithmetic by a 160-bit pure-Python standard-library interval verifier, an 80-bit standalone C11 fixed-point verifier, and a zero-Mathlib Lean~4.36.0 kernel formalization (\texttt{0 sorry}, \texttt{0 native\_decide}). In Appendix~\ref{app:refutations}, we also document an exact counterexample $(0.25, 0.9988)$ proving that the benchmark table entry $3.6960839^*$ of Wang--Ma--Ren (2026) is invalid due to a one-sided \texttt{OR} verifier bug and use of the retracted v1 Lemma~14.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The diagonal Ramsey number $R(k,k)$ is the smallest integer $N$ such that every red--blue edge coloring of $K_N$ contains a monochromatic $K_k$. Following the breakthrough $R(k,k) \le (4 - \eps)^k$ of Campos, Griffiths, Morris, and Sahasrabudhe~\cite{CGMS23}, Gupta, Ndiaye, Norin, and Wei~\cite{GNNW24v2} replaced the explicit book algorithm by a higher-moment excess potential $(d(X,Y) + \delta_{k+t} - p)^r |X||Y|$ and proved $R(k,k) \le (4e^{-0.14 e^{-1}})^{k+o(k)} \approx (3.7992027)^{k+o(k)}$. Song~\cite{Son26} iterated the variational descent theorem (Theorem~14) and two-sided frontier lemma (Lemma~15) of~\cite{GNNW24v2} across five smooth bootstrap stages to reach $3.7707557$.
+
+However, iterating the symmetric ($\theta = 1$) variational operator of~\cite{GNNW24v2} infinitely many times converges to an exact ODE fixed point $e^{F_\infty^{\mathrm{v2}}(1)} \approx 3.76876$, forming a hard barrier for the symmetric potential $|X||Y|$.
+
+In this work we break past this theoretical wall by introducing a free exponent $\theta > 0$ on $|Y|$ inside the higher-moment excess potential:
+\[
+  \Phi_\theta(X,Y) := \bigl(d(X,Y) + \delta_{k+t} - p\bigr)^r |X| |Y|^\theta.
+\]
+Because the big blue step (\texttt{l:BBook}) and degree regularization operate exclusively on $X$ while holding $Y$ fixed, and the red/small-blue branching step shrinks $|Y|$ uniformly by $(p - \eps)$ (hence $|Y|^\theta$ by $(p-\eps)^\theta$), the entire inductive engine of~\cite{GNNW24v2} Section~3 generalizes cleanly to every $\theta > 0$.
+
+\begin{theorem}[Main Bound --- Track A, Smooth $\Theta(\lambda)$]\label{thm:main}
+There exists a non-circular sequence of five smooth $C^\infty$, strictly concave, strictly increasing rate functions $F_1^{(A)}, \dots, F_5^{(A)} : (0,1] \to \R_+$ initialized from $F_0 = F_{0.03}$ of~\cite{GNNW24v2} such that $R(k,\ell) \le \exp(F_5^{(A)}(\ell/k)k + o(k))$ for all $1 \le \ell \le k$ and
+\[
+  C_{17a} = \limsup_{k \to \infty} R(k,k)^{1/k} \le e^{F_5^{(A)}(1)} < \frac{37589}{10000} = 3.7589 < \frac{3759}{1000}.
+\]
+\end{theorem}
+
+\begin{theorem}[Constant-Exponent Bound --- Track B, Rational $\Theta \equiv \frac{3}{4}$]\label{thm:const}
+Fixing $\Theta(\lambda) \equiv \frac{3}{4}$ identically across all five bootstrap stages from $F_0 = F_{0.03}$ yields a smooth $C^\infty$, strictly concave, strictly increasing rate function $F_5^{(B)} : (0,1] \to \R_+$ certifying
+\[
+  C_{17a} \le e^{F_5^{(B)}(1)} < \frac{37604}{10000} = 3.7604 < \frac{37605}{10000}.
+\]
+\end{theorem}
+
+\section{The Asymmetric Higher-Moment Book Theorem}\label{sec:book}
+
+We retain the exact definitions of candidate $(X,Y)$, red density $d(X,Y) = e_R(X,Y)/(|X||Y|)$, $(k,\ell,t)$-goodness, and the Ramsey region $\mcR_0, \mcR = \overline{\mcR_0}, \mcR_* = \operatorname{int}(\mcR)$ from~\cite{GNNW24v2}. Observation~\texttt{o:r}, Lemma~\texttt{l:FpAvg2}, Lemma~\texttt{l:BBook}, and Lemma~\texttt{l:limit} of~\cite{GNNW24v2} are used without modification.
+
+\begin{lemma}[Generalized Book Induction for All $\theta > 0$]\label{lem:bookmain}
+Let $\theta > 0$ and $0 < \mu_0, x_0, y_0, p < 1$ satisfy
+\[
+  x_0^\theta < p^{\frac{\theta}{1-\mu_0}}(1 - \mu_0) \qquad\text{and}\qquad (x_0, y_0) \in \mcR_*.
+\]
+Then there exists $L_0 = L_0(\theta, \mu_0, x_0, y_0, p)$ such that for all positive integers $k, \ell, t$ with $\ell \ge L_0$, every candidate $(X,Y)$ with $d(X,Y) \ge p$ and
+\begin{equation}\label{eq:bookmain-theta}
+  |X||Y|^\theta \ge x_0^{-\theta k} y_0^{-\theta \ell} \mu_0^{-t}
+\end{equation}
+is $(k,\ell,t)$-good.
+\end{lemma}
+
+\begin{proof}
+Set $A_0 := x_0^\theta \in (0,1)$, $B_0 := y_0^\theta \in (0,1)$, and $q := p^\theta \in (0,1)$. By Lemma~\texttt{l:limit} of~\cite{GNNW24v2} applied to $(q, \mu_0) \in (0,1)^2$, there exists $r > 1$ with $q^{1/r} > \mu_0$ and $A_0 < (q^{1/r} - \mu_0)^r (1 - \mu_0)^{1-r}$. Since $q^{1/r} < 1$ and $r > 1$, the right-hand side is strictly less than $1 - \mu_0$, so $A_0 + \mu_0 < 1$ and $\mu_0 < \frac{\mu_0}{\mu_0 + A_0}$.
+
+Choose $\eps, \eta > 0$ sufficiently small so that, setting $x := x_0 + \eta$, $y := y_0 + \eta$, $A := x^\theta$, $B := y^\theta$, $\mu := \mu_0 + \eps$, and $\delta_n := \eps/n$:
+\begin{enumerate}[nosep]
+  \item $(x + \eta, y + \eta) \in \mcR_*$ and $x, y, \mu \in (0,1)$;
+  \item $\eps \le p/2$, ensuring $p - \eps \ge p/2 > 0$ and $d(X,Y) + \delta_{k+t} - p \le 1 + \eps - p < 1$;
+  \item $(p-\eps)^{\theta/r} \ge \mu + 2\eps$ and $\mu + \eps \le \frac{\mu}{\mu + A}$;
+  \item $A \le \bigl((p-\eps)^{\theta/r} - \mu - 2\eps\bigr)^r (1 - \mu)^{1-r}$.
+\end{enumerate}
+Set $1 + \rho := \min\bigl\{(x/x_0)^\theta, (y/y_0)^\theta, ((x+\eta)/x)^\theta, ((y+\eta)/y)^\theta, \mu/\mu_0, \mu^{-1}\bigr\} > 1$ (valid for every $\theta > 0$).
+
+For fixed $\ell \ge L_0$, we prove by induction on $k + t$ that every candidate $(X,Y)$ with $d(X,Y) \ge p - \delta_{k+t}$ and
+\begin{equation}\label{eq:moment-theta}
+  (d(X,Y) + \delta_{k+t} - p)^r |X||Y|^\theta \ge A^{-k} B^{-\ell} \mu^{-t}
+\end{equation}
+is $(k,\ell,t)$-good. Inequality~\eqref{eq:bookmain-theta} implies~\eqref{eq:moment-theta} for $L_0$ sufficiently large via $\frac{\eps^r}{(k+t)^r}(1+\rho)^{k+\ell+t} \ge 1$. The base case $k=1$ or $t=1$ is trivial, so assume $k, t \ge 2$.
+
+\emph{Degree regularization.} If some $v \in X$ has $|N_R(v) \cap Y| < (p - \delta_{k+t})|Y|$, replace $X$ by $X' = X \setminus \{v\}$ with $Y$ fixed. Note $X' \ne \emptyset$ since~\eqref{eq:moment-theta} enforces $d(X,Y) > p - \delta_{k+t}$. Factoring
+\[
+  (d(X,Y) + \delta_{k+t} - p)^r |X||Y|^\theta = |Y|^{\theta-1}\,(d(X,Y) + \delta_{k+t} - p)^{r-1}\,\bigl(e_R(X,Y) - (p - \delta_{k+t})|X||Y|\bigr),
+\]
+the factor $|Y|^{\theta - 1} > 0$ is invariant for all $\theta > 0$ while both remaining positive factors strictly increase. Iterating yields $d(X',Y) \ge p - \delta_{k+t}$ for every non-empty $X' \subseteq X$.
+
+\emph{Lower bound on $|X|$.} If $|Y| \ge (x+\eta)^{-k}(y+\eta)^{-\ell}$, then $(x+\eta, y+\eta) \in \mcR_*$ implies $Y$ contains a red $K_k$ or blue $K_\ell$ for $\ell \ge L_0$. Otherwise $|Y| < (x+\eta)^{-k}(y+\eta)^{-\ell}$, and strict monotonicity of $u \mapsto u^\theta$ ($\theta > 0$) gives $|Y|^\theta < (x+\eta)^{-\theta k}(y+\eta)^{-\theta \ell}$. Since $(d(X,Y)+\delta_{k+t}-p)^r < 1$,~\eqref{eq:moment-theta} yields $|X| \ge (1+\rho)^{k+\ell+t}$.
+
+\emph{Big blue step.} Defining $b = \lceil (2r\log(k+t) - r\log\eps + \log 2)/\log(1+\eps)\rceil$, $m = \lceil 10\mu^{-1}b^2\rceil$, $w = R(k,m)$, and $W = \{v \in X : |N_B(v)\cap X| \ge (\mu+\eps)|X|\}$, we have $|X| \ge 5m^2$ and $w \le \frac{\eps(p-\eps)}{(k+t)^3}|X|$ for $L_0$ large. If $|W| \ge w$, Lemma~\texttt{l:BBook} produces a red $K_k$ or a blue book $(S,T)$ in $X$ with $|S| \ge b$ and $|T| \ge \frac{(\mu+\eps)^b}{2}|X|$. Assuming $b < t$, since $Y$ is unchanged and $d(T,Y) + \delta_{k+t-b} - p \ge \frac{\eps}{(k+t)^2}$,
+\[
+  (d(T,Y) + \delta_{k+t-b} - p)^r |T||Y|^\theta \ge \frac{1}{2}\left(\frac{\eps}{(k+t)^2}\right)^r \left(\frac{\mu+\eps}{\mu}\right)^b A^{-k} B^{-\ell} \mu^{-(t-b)} \ge A^{-k} B^{-\ell} \mu^{-(t-b)},
+\]
+so $(T,Y)$ is $(k,\ell,t-b)$-good by induction.
+
+\emph{Red / small-blue / density-increment step.} Assume $|W| < w$ and let $p' = p - \delta_{k+t-1} \ge p - \eps$. By Lemma~\texttt{l:FpAvg2} and the bound on $w$, there exists $v \in X \setminus W$ with $|N_B(v)\cap X| \le (\mu+\eps)|X|$ and $d(X, N_R(v)\cap Y) \ge d(X,Y) - \frac{\eps}{(k+t)^3}$. Set $X_R = N_R(v)\cap X$, $X_B = N_B(v)\cap X$, $Y' = N_R(v)\cap Y$, $\alpha = d(X,Y') - p'$, $\alpha_R = d(X_R,Y') - p'$, $\alpha_B = d(X_B,Y') - p'$. Degree regularization gives $|Y'| \ge (p-\eps)|Y|$, hence $|Y'|^\theta \ge (p-\eps)^\theta |Y|^\theta$ for all $\theta > 0$, while $\alpha \ge \max(d(X,Y)+\delta_{k+t}-p, \frac{\eps}{(k+t)^2})$ and $\frac{\alpha_R}{\alpha}\frac{|X_R|}{|X|} + \frac{\alpha_B}{\alpha}\frac{|X_B|}{|X|} + \frac{1}{\alpha|X|} \ge 1$.
+
+If $\alpha_R \ge 0$ and $\alpha_R^r |X_R| \ge \frac{A\alpha^r|X|}{(p-\eps)^\theta}$, then $(d(X_R,Y')-p')^r|X_R||Y'|^\theta \ge A^{-(k-1)}B^{-\ell}\mu^{-t}$ so $(X_R,Y')$ is $(k-1,\ell,t)$-good; symmetrically, if $\alpha_B \ge 0$ and $\alpha_B^r|X_B| \ge \frac{\mu\alpha^r|X|}{(p-\eps)^\theta}$, $(X_B,Y')$ is $(k,\ell,t-1)$-good. Otherwise,
+\[
+  A^{1/r}\left(\frac{|X_R|}{|X|}\right)^{1-1/r} + \mu^{1/r}\left(\frac{|X_B|}{|X|}\right)^{1-1/r} + \frac{(p-\eps)^{\theta/r}}{\alpha|X|} > (p-\eps)^{\theta/r}.
+\]
+Because $\lambda \mapsto A^{1/r}(1-\lambda)^{1-1/r} + \mu^{1/r}\lambda^{1-1/r}$ increases on $[0, \frac{\mu}{\mu+A}]$, $\frac{|X_B|}{|X|} \le \mu + \eps \le \frac{\mu}{\mu+A}$, and $\frac{(p-\eps)^{\theta/r}}{\alpha|X|} \le \eps$ for $L_0$ large, we deduce $A > ((p-\eps)^{\theta/r} - \mu - 2\eps)^r(1-\mu)^{1-r}$, contradicting item~(4).
+\end{proof}
+
+\begin{theorem}[Generalized Candidate Corollary and Smooth Descent]\label{thm:descent}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item For all $\theta > 0$ and $0 < \mu, x, y, p < 1$ with $x < p^{\frac{1}{1-\mu}}(1-\mu)^{1/\theta}$ and $(x,y) \in \mcR_*$, there exists $L_0$ such that for all $k \ge 1, \ell \ge L_0$, every red--blue coloring of $K_N$ on $N \ge x^{-\frac{\theta}{1+\theta}k} y^{-\frac{\theta}{1+\theta}\ell} \mu^{-\frac{1}{1+\theta}\ell}$ vertices with red density $\ge p$ contains a red $K_k$ or blue $K_\ell$.
+  \item Let $F:(0,1] \to \R_+$ be smooth ($F' > 0$), $M:(0,1]\to(0,1)$ and $\Theta:(0,1]\to(0,\infty)$ continuous, and $Y:(0,1]\to(0,1)$ any function such that, with $X(\lambda) := (1 - e^{-F'(\lambda)})^{\frac{1}{1-M(\lambda)}}(1-M(\lambda))^{1/\Theta(\lambda)}$, we have $(X(\lambda), Y(\lambda)) \in \mcR$ and
+  \begin{equation}\label{eq:psi-def}
+    \psi(\lambda) := F(\lambda) + \frac{\Theta(\lambda)}{1+\Theta(\lambda)}\bigl(\ln X(\lambda) + \lambda\ln Y(\lambda)\bigr) + \frac{1}{1+\Theta(\lambda)}\lambda\ln M(\lambda) > 0
+  \end{equation}
+  for all $\lambda \in (0,1]$. Then $R(k,\ell) \le \exp(F(\ell/k)k + o(k))$ for all $1 \le \ell \le k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows from Lemma~\ref{lem:bookmain} by choosing $y_0 > y$ with $(x,y_0) \in \mcR_*$ and disjoint sets $X,Y$ of size $m = \lfloor N/2\rfloor$ maximizing $d(X,Y)$, giving $|X||Y|^\theta = m^{1+\theta} \ge x^{-\theta k} y_0^{-\theta\ell} \mu^{-\ell}$.
+
+For Part~(2), fix $\eps > 0$ and $\eps' \in (0,1)$ so $R(k,\ell) \le e^{\eps k}$ for $\ell \le \eps' k$. On $I = [\eps', 1]$, choose $\delta \in (0, \min(\eps/4, \frac{1}{2}\min_I F'))$ so that $e^{-\delta}\bigl(\frac{1-e^{-F'(\lambda)+2\delta}}{1-e^{-F'(\lambda)}}\bigr)^{\frac{1}{1-M(\lambda)}} \ge e^{-(\eps/2 - \delta)}$ for all $\lambda \in I$, and choose a finite $\eps''$-net $\Lambda \subset I$ where $|F'(\lambda)-F'(\lambda')| \le \delta$ and $|F(\lambda)-F(\lambda')| \le \eps/2$. For each $\lambda \in \Lambda$, set $p_\lambda = 1 - e^{-F'(\lambda)+2\delta}$, $\mu_\lambda = M(\lambda)$, $\theta_\lambda = \Theta(\lambda)$, $w_\lambda = \frac{\theta_\lambda}{1+\theta_\lambda} \in (0,1)$, $x_\lambda = e^{-\delta}p_\lambda^{\frac{1}{1-\mu_\lambda}}(1-\mu_\lambda)^{1/\theta_\lambda} < X(\lambda)$, and $y_\lambda = e^{-\delta}Y(\lambda)$. Since $0 < w_\lambda < 1$, $x_\lambda \ge X(\lambda)e^{-(\eps/2-\delta)} \ge X(\lambda)e^{-(\eps/2-\delta)/w_\lambda}$; combining with $\lambda k \ge \ell$ and $\delta w_\lambda \ell/k \le \delta$ gives $N \ge e^{(F(\lambda)+\eps/2)k} \ge x_\lambda^{-w_\lambda k} y_\lambda^{-w_\lambda \ell} \mu_\lambda^{-(1-w_\lambda)\ell}$. Applying Part~(1) uniformly over the finite set $\Lambda$ and completing the blue-neighborhood induction on $\ell$ verbatim as in~\cite{GNNW24v2} Theorem~14 proves the claim.
+\end{proof}
+
+\section{Two-Sided Log-Convexity, Smooth Basis, Analytic Tail, and 8-Corner Reduction}\label{sec:cert-math}
+
+For any smooth strictly concave increasing $f:(0,1]\to\R_+$ satisfying $R(k,\ell) \le \exp(f(\ell/k)k + o(k))$ ($1 \le \ell \le k$), define the two-sided log-Ramsey region
+\[
+  \mcL(f) := \bigl\{(\ell_x, \ell_y) \in (-\infty, 0)^2 : \forall u \in (0,1],\; -\ell_x - u\ell_y \ge f(u) \;\land\; -\ell_y - u\ell_x \ge f(u)\bigr\}.
+\]
+Applying $f$ to $u = \ell/k$ (when $k \ge \ell$) and $u = k/\ell$ (when $k < \ell$, using $R(k,\ell) = R(\ell,k)$) shows $(\ell_x, \ell_y) \in \mcL(f) \implies (e^{\ell_x}, e^{\ell_y}) \in \mcR$. As an intersection of closed half-spaces in $(-\infty,0)^2$, $\mcL(f)$ is \emph{convex} and downward-closed. Moreover, by concavity of $f$, $G(u) := c_0 + c_1 u - f(u)$ is convex on $(0,1]$, so for any witness $m \in (0,1]$, $\inf_{u\in(0,1]} G(u) \ge G(1) - \max(G'(1),0)$ if $m=1$ and $\ge G(m) - |G'(m)|\max(m, 1-m)$ if $m \in (0,1)$.
+
+Each bootstrap stage $s \in \{1,\dots,5\}$ has the $C^\infty$ rational-bump basis
+\[
+  F_s(\lambda) = \lambda\ln\frac{1}{\lambda} + \sum_{m=1}^{5} p_m \lambda^m + \sum_{j=1}^{7} c_j(1 - e^{-2^{j-1}\lambda}) + \sum_{k=1}^{9} r_k \frac{\lambda^3}{(\lambda - c_k)^2 + w_k^2},
+\]
+with exact rational centers $c_k \ge \frac{1}{10}$ and widths $w_k > 0$. Since each bump vanishes to $O(\lambda^3)$ at $0^+$, exact closed-form rational remainders $(R_g, R_{g'}, R_{g''})$ certify both $F_s''(\lambda) < 0$ on $(0, \lambda_0]$ ($\lambda_0 = 10^{-4}$) and the four-inequality analytic tail theorem ($K_{\mathrm{tail}} > 0$, $\mathrm{sideA}_{\mathrm{sm}} > 0$, $\mathrm{sideA}_{\mathrm{bg}} > 0$, $\mathrm{sideB} > 0$ with $M(\lambda) = c_M\lambda$, $Y(\lambda) = \gamma_Y\lambda$, $\Theta(\lambda) \equiv \theta_0$, $\mu_0 = 10^{-3}$). On $[\lambda_0, 1]$, adaptive interval bisection certifies $F_s'' < 0$, and $F_s'(1) > 0$ certifies global positivity of $F_s'$.
+
+\begin{proposition}[Log-Affine Frontier Chords and Exact 8-Corner Concavity Bound]\label{prop:8corner}
+On a cell $[\lambda_a, \lambda_b] \subseteq [\lambda_0, 1]$ with linear $M(\lambda) \in [M_{\mathrm{lo}}, M_{\mathrm{hi}}]$ and $\Theta(\lambda) \in [\theta_{\mathrm{lo}}, \theta_{\mathrm{hi}}]$, let $[L_1, L_2]$ enclose $[L_{\min}, L_{\max}] \ni \ln X(\lambda)$ with $L_2 < 0$, let $\alpha_i, \beta_i \in \mathbb{Q}$ satisfy $\beta_i \le 0$ and $1 + \lambda_b \beta_i \ge 0$, and set $Y(\lambda) := \exp(\alpha_i + \beta_i \ln X(\lambda))$. If $(L_k, \alpha_i + \beta_i L_k) \in \mcL(F_{\mathrm{reg}})$ for both $k \in \{1,2\}$ (each verified by both Orientation~A and Orientation~B) and
+\[
+  \Psi(\lambda, M, w) := F_s(\lambda) + w\left((1+\lambda\beta_i)\frac{\ln(1-e^{-F_s'(\lambda_b)})}{1-M} + \lambda\alpha_i\right) + (1-w)\bigl((1+\lambda\beta_i)\ln(1-M) + \lambda\ln M\bigr)
+\]
+is strictly positive at all $8$ corners $\{\lambda_a,\lambda_b\} \times \{M_a,M_b\} \times \{w_{\mathrm{lo}}, w_{\mathrm{hi}}\}$, then $(X(\lambda), Y(\lambda)) \in \mcR(F_{\mathrm{reg}})$ and $\psi(\lambda) > 0$ for all $\lambda \in [\lambda_a, \lambda_b]$.
+\end{proposition}
+
+\begin{proof}
+Convexity of $\mcL(F_{\mathrm{reg}})$ implies $(\ln X(\lambda), \alpha_i + \beta_i \ln X(\lambda)) \in \mcL(F_{\mathrm{reg}}) \subset (-\infty,0)^2$. Since $1 + \lambda\beta_i \ge 1 + \lambda_b\beta_i \ge 0$ and $F_s'(\lambda) \ge F_s'(\lambda_b) > 0$, $\psi(\lambda) \ge \Psi(\lambda, M(\lambda), w(\lambda))$. Finally, $\partial_{\lambda\lambda}\Psi = F_s'' < 0$, $\Psi$ is affine in $w$, and $\partial_{MM}\Psi < 0$ (all three second derivatives in $M$ are non-positive with the $\ln M$ term strictly negative), so $\Psi$ attains its minimum at one of the $8$ corners.
+\end{proof}
+
+\section{Certified Stage Progression and Independent Zero-Float Verification}\label{sec:results}
+
+Table~\ref{tab:stages} summarizes both five-stage bootstrap certificates in \texttt{cert\_17a\_asym.json}, starting non-circularly from $F_0 = F_{0.03}$ ($e^{F_0(1)} \approx 3.7992027396$). Every inequality was independently verified with zero floating-point arithmetic by:
+\begin{enumerate}[nosep]
+  \item \texttt{verify\_17a\_exact.py}: pure Python~3 stdlib, 160-bit outward-rounded integer intervals (\texttt{IBall}), AST-audited for zero \texttt{float} / \texttt{math} usage, plus 14 adversarial tamper controls (all strictly rejected);
+  \item \texttt{verify\_17a\_exact.c}: standalone C11 (\texttt{-O2 -Wall -Wextra -Werror -std=c11}, no \texttt{-lm}, zero \texttt{double}/\texttt{float}), 80-bit exact \texttt{\_\_int128} fixed-point with 256-bit schoolbook multiplication and 208-by-128 exact division, plus 10 in-memory tamper controls;
+  \item \texttt{RamseyAsymCore.lean}: standalone zero-Mathlib Lean~4.36.0 formalization (\texttt{0 sorry}, \texttt{0 native\_decide}) proving all structural theorems (asymmetric weights, log-region convexity, convex tangent bound, 8-corner concavity reduction, mesh soundness, alternating-series envelopes), exact pure-integer Erd\H{o}s~(1947) refutation of~\cite{WMR26}, and kernel-checked Stage-5 endpoint bounds $< \frac{37589}{10000}$ and $< \frac{37604}{10000}$.
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\caption{Five-stage certified bootstrap progression starting non-circularly from $F_{0.03}$ ($3.7992027396$). Every cell, tail bound, and global concavity check is independently verified with zero floats in both 160-bit Python stdlib and 80-bit C11.}
+\label{tab:stages}
+\begin{tabular}{@{}clrrcc@{}}
+\toprule
+Stage & Track & Cells & Certified $e^{F_s(1)}$ & Min $\psi$ margin & Min reg margin \\
+\midrule
+0 & Baseline $F_{0.03}$~\cite{GNNW24v2} & --- & $[3.7992027396, 3.7992027397]$ & --- & --- \\
+\midrule
+1 & Track A (Smooth $\Theta(\lambda)$) & 26,213 & $[3.7713449866, 3.7713449867]$ & $3.3 \times 10^{-9}$ & $2.00 \times 10^{-8}$ \\
+2 & Track A (Smooth $\Theta(\lambda)$) & 12,816 & $[3.7604695161, 3.7604695162]$ & $8.4 \times 10^{-9}$ & $2.00 \times 10^{-8}$ \\
+3 & Track A (Smooth $\Theta(\lambda)$) & 17,162 & $[3.7591797545, 3.7591797546]$ & $7.6 \times 10^{-9}$ & $2.00 \times 10^{-8}$ \\
+4 & Track A (Smooth $\Theta(\lambda)$) & 17,777 & $[3.7589307333, 3.7589307334]$ & $8.1 \times 10^{-9}$ & $2.00 \times 10^{-8}$ \\
+\textbf{5} & \textbf{Track A (Smooth $\Theta(\lambda)$)} & \textbf{27,359} & $\mathbf{[3.7588650855, 3.7588650856]}$ & $\mathbf{5.7 \times 10^{-9}}$ & $\mathbf{2.44 \times 10^{-8}}$ \\
+\midrule
+1 & Track B (Const $\Theta \equiv 3/4$) & 26,656 & $[3.7720983963, 3.7720983964]$ & $3.7 \times 10^{-9}$ & $2.00 \times 10^{-8}$ \\
+2 & Track B (Const $\Theta \equiv 3/4$) & 21,511 & $[3.7617221156, 3.7617221157]$ & $5.3 \times 10^{-9}$ & $2.01 \times 10^{-8}$ \\
+3 & Track B (Const $\Theta \equiv 3/4$) & 21,424 & $[3.7606259490, 3.7606259491]$ & $3.4 \times 10^{-9}$ & $2.00 \times 10^{-8}$ \\
+4 & Track B (Const $\Theta \equiv 3/4$) & 21,723 & $[3.7604006506, 3.7604006507]$ & $3.5 \times 10^{-9}$ & $2.01 \times 10^{-8}$ \\
+\textbf{5} & \textbf{Track B (Const $\Theta \equiv 3/4$)} & \textbf{19,436} & $\mathbf{[3.7603785632, 3.7603785633]}$ & $\mathbf{6.0 \times 10^{-9}}$ & $\mathbf{3.14 \times 10^{-8}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\appendix
+\section{Exact Refutation of~\cite{WMR26} ($3.6960839^*$) and~\cite{Gri26} ($3.792^*$)}\label{app:refutations}
+
+\paragraph{Invalidity of~\cite{WMR26}.}
+The benchmark paper~\cite{WMR26} lists $3.6960839^*$ from $p(\lambda) = -0.25\lambda + 0.033\lambda^2 + 0.08\lambda^3 - 0.0778\lambda^5$ (\texttt{solution\_code3.tex}, L5). Its verifier (\texttt{appendix.tex}, L450) accepts $(x,y)$ whenever \emph{``either $(x,y) \in \mcR_0$ \textbf{or} $(y,x) \in \mcR_0$''} instead of requiring \textbf{both} orientations, and applies the retracted v1 Lemma~14 on $\lambda < 10^{-3}$ (L461--468). Exploiting this bug, \texttt{solution\_code3.tex} L47--51 submits pairs including $(x,y) = (\frac{1}{4}, \frac{9988}{10000})$. Against its own $U = F_{0.033}$, Orientation~A passes while Orientation~B fails at $u = \frac{1}{100}$ with margin $-0.038566 < 0$. Unconditionally, Erd\H{o}s's (1947) random coloring $G(n, \frac{967}{1000})$ yields
+\[
+  \liminf_{k\to\infty}\frac{\ln R(k, \lfloor k/100\rfloor)}{k} \ge \min\left(\frac{1}{2}\ln\frac{1000}{967},\; \frac{1}{200}\ln\frac{1000}{33}\right) > -\ln\frac{9988}{10000} - \frac{1}{100}\ln\frac{1}{4},
+\]
+verified as the exact integer inequalities $1000^{100}\cdot 2497^{200} > 16\cdot 2500^{200}\cdot 967^{100}$ and $1000\cdot 2497^{200} > 16\cdot 2500^{200}\cdot 33$, proving $(0.25, 0.9988) \notin \mcR$ unconditionally. Under corrected two-sided constraints, the quintic fails at $\lambda = 1$ for every $M \in (0,1)$ with $\sup_M \psi_{\mathrm{WMR}}(1,M) < -0.05 < 0$.
+
+\paragraph{Retracted v1 Lemma~14 and~\cite{Gri26}.}
+Lemma~14 (\texttt{\textbackslash label\{l:y\}}, L460) of~\cite{GNNW24v2} arXiv v1 asserted $x^{-k-o(k)}(e^\alpha(1-x))^{-\ell} \le x^{-\ell}(e^\alpha(1-x))^{-k-o(k)}$ for $0 < x \le e^\alpha(1-x)$ and $k \ge \ell$, reversing the inequality since $(y/x)^{k-\ell} \ge 1$. At $\alpha = 0.14 e^{-1}$ and $u = \frac{1}{20}$, Claim~1 ($x = 0.06$) fails Orientation~B by $-0.038164 < 0$ and Claim~2 ($x = 0.94$) fails Orientation~A by $-0.015673 < 0$.
+
+\begin{thebibliography}{9}
+\bibitem{CGMS23} M. Campos, S. Griffiths, R. Morris, and J. Sahasrabudhe, \emph{An exponential improvement for diagonal Ramsey}, arXiv:2303.09521, 2023.
+\bibitem{GNNW24v2} P. Gupta, N. Ndiaye, S. Norin, and L. Wei, \emph{Optimizing the CGMS upper bound on Ramsey numbers}, arXiv:2407.19026v2, 2024.
+\bibitem{Son26} J. Song, \emph{Certified five-stage smooth bootstrap for diagonal Ramsey numbers}, Zenodo:24691384, 2026.
+\bibitem{Gri26} M. Grinshpun, \emph{Refuted optimization on GNNW v1 Lemma 14}, demoted on \texttt{teorth/optimizationproblems} Dec 2026.
+\bibitem{WMR26} Y. Wang, Z. Ma, and X. Ren, \emph{Benchmark results table entry for Constant 17a}, arXiv:2603.15617v2, 2026.
+\end{thebibliography}
+
+\end{document}
