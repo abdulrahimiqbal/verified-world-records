@@ -1,0 +1,118 @@
+{
+  "status": "PROVED",
+  "bound": "1189/3360",
+  "bound_13440": "4756/13440",
+  "arithmetic": {
+    "target": "1189/3360",
+    "thr31": 38649462784,
+    "gap_closed_from_81_224_to_7_20": "2/3"
+  },
+  "geometry_d5": {
+    "d5_labels": 62,
+    "hyperplanes": 31,
+    "incidence_per_label": 15,
+    "cover_per_hyperplane_point": 15
+  },
+  "d3_table": {
+    "bell14": 190899322,
+    "max_N": 82944,
+    "roots_ge_316_25": 720
+  },
+  "d4_orbits": {
+    "orbits_gt_4752": 2114,
+    "labelled_gt_4752": 277208736,
+    "roots_gt_4756": 903,
+    "orbits_gt_4760": 291,
+    "levels": 13,
+    "rescored_exact": 45
+  },
+  "d5_shards": {
+    "shards": 8,
+    "total_tasks": 94024,
+    "tasks_hash": "8a859ed117056cdc",
+    "total_nodes": 4976101119,
+    "total_hyp_exact": 255624021,
+    "total_leaves": 1
+  },
+  "surviving_leaves": {
+    "leaves_verified": 1,
+    "best_leaf_H5": "44747/126976",
+    "details": [
+      {
+        "M": 2863808,
+        "K": 17,
+        "H5": "44747/126976",
+        "hyp_avg": "337313/952320"
+      }
+    ]
+  },
+  "chkdump_audit": {
+    "nodes_verified": 80,
+    "exact_bound_recomputations": 2560
+  },
+  "negative_controls": [
+    {
+      "name": "NC01_missing_shard",
+      "result": "REJECTED OK (expected 8 shard logs, got 7)"
+    },
+    {
+      "name": "NC02_duplicate_shard",
+      "result": "REJECTED OK (duplicate shard id 0)"
+    },
+    {
+      "name": "NC03_tampered_tasksHash",
+      "result": "REJECTED OK (shard 3: tasks/hash mismatch (3, 94024, '8a859ed117056cdd') vs (3, 94024, '8a859ed117056cdc'))"
+    },
+    {
+      "name": "NC04_tampered_thr31",
+      "result": "REJECTED OK (shard idx 5: target/root/thr31 mismatch: ('4756', '13440', '38649462785', '903', '12'))"
+    },
+    {
+      "name": "NC05_nonzero_violation",
+      "result": "REJECTED OK (shard 2: violations=1 != 0)"
+    },
+    {
+      "name": "NC06_failed_startup_selftest",
+      "result": "REJECTED OK (shard idx 0: missing or failed startup selftest)"
+    },
+    {
+      "name": "NC07_tampered_chkdump_peCap",
+      "result": "REJECTED OK (CHK line 0 hyp n=1: peCap exact 1284505600 != recorded 1284505599)"
+    },
+    {
+      "name": "NC08_tampered_chkdump_coupledA",
+      "result": "REJECTED OK (CHK line 0: coupledA exact 7410679808 != recorded 7410679807)"
+    },
+    {
+      "name": "NC09_tampered_leaf_score",
+      "result": "REJECTED OK (leaf score mismatch: exact (2863808, 17) vs recorded (2863809, 17))"
+    },
+    {
+      "name": "NC10_missing_d4_orbit",
+      "result": "REJECTED OK (expected 2114 d4 orbits above 4752, got 2113)"
+    },
+    {
+      "name": "NC11_corrupted_d3_histogram",
+      "result": "REJECTED OK (d3 histogram sum 190899321 != Bell(14)=190899322)"
+    }
+  ],
+  "artifact_sha256": {
+    "d3_hist.txt": "1c268825a3460bd46ac74b2f5c361e9871428e4e2388bd206ce7b93a335619f9",
+    "roots_31625plus.txt": "f8af21f933a64417b2eedfc8df4cf9062adcb53f4b7915298d1b7ed7f495dfe4",
+    "d4_F4752_orbits.txt": "d7b0fdb603636606259e79b6f50077fe07cfb254d6bf9e588d8eb828c7346c90",
+    "d4_F4752_env.txt": "cf85ba0468363048c607a4631c4c426f8d13d23975181b59ac923ad2b0d2617e",
+    "bb4_fast.cpp": "9ed059a86ed255882ffe8cd3285bf6993b5763d122ffa8cea1596df97294f836",
+    "bb5_fast.cpp": "0f4406b7b5219ab6cb5351889d80ef60b18d9bbdc4f5e59c45a7b44eb07676b0",
+    "C99aLevineHat.lean": "a70878ce0ebff3d494175eb001cf6f7551e3c64292925a6d5b8123abd87f045f",
+    "proof_4756_13440/surviving_leaves.txt": "9d0bed25f8b7698d37ec5b7d34a722149d94f8ddc771b91fc367b5b189ebc9d7",
+    "proof_4756_13440/chkdump_nodes.txt": "21ce536b8dfead4465ebee10a50ae87ef2bad252bcab4d6f19337c7548c7a1ed",
+    "proof_4756_13440/shard_0.log": "0ce399b1cb6d234b31013051d2fc6635d04927834c8d003d56de934c0050be68",
+    "proof_4756_13440/shard_1.log": "f17ccbc1e82415246d336a137e0f9b4842e00d9fc6945d5be0f43681d6ced76a",
+    "proof_4756_13440/shard_2.log": "9d8db940b682189e0895e370dc945bffadb76a842c75acde399ad9a17b7bb232",
+    "proof_4756_13440/shard_3.log": "f520ee2755861878da249082274e0f4464903e33c2a630dbd9313267a26d02a0",
+    "proof_4756_13440/shard_4.log": "573459b8d23cb7d8fb8b763cedd68dbdd88f1dac29fab00610ed71839512c18c",
+    "proof_4756_13440/shard_5.log": "0f0b3c74edc443894bcecc3f5b9ab36444b8975b251b5d1e5353d4838a585d03",
+    "proof_4756_13440/shard_6.log": "1e1081e373e5acc9ef5a8b2afb36c38512f6e9690f7ddb510d584a931fd2c990",
+    "proof_4756_13440/shard_7.log": "ce79ba28d55632f503a5b2f6b6fd68f3eed4d6f3f070725ee03f5ed899627a32"
+  }
+}

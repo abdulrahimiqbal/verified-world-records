@@ -1,0 +1,260 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Flt}{\mathrm{Flt}}
+\newcommand{\Vol}{\mathrm{Vol}}
+\newcommand{\conv}{\mathrm{conv}}
+\newcommand{\intr}{\mathrm{int}}
+\newcommand{\relint}{\mathrm{relint}}
+
+\title{An Exact Zero-Float Proof of $\Flt_0(3) \le \frac{67}{20}$ and $\Flt(3) \le \frac{107}{40} + \frac{2}{\sqrt{3}} < 3.82971$}
+\author{Rahim Iqbal}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove by exact, floating-point-free integer certification that the three-dimensional origin-symmetric flatness constant satisfies
+\[
+  \Flt_0(3) \;\le\; \frac{67}{20} \;=\; 3.35.
+\]
+Combining this with an elementary six-line polarity and contraction reduction to Hurkens' two-dimensional flatness theorem $\Flt(2) = 1 + \frac{2}{\sqrt{3}}$ yields the unconditional upper bound on the general three-dimensional flatness constant
+\[
+  \Flt(3) \;\le\; 1 + \frac{2}{\sqrt{3}} + \frac{1}{2}\Flt_0(3) \;\le\; \frac{107}{40} + \frac{2}{\sqrt{3}} \;=\; 3.829700538\ldots \;<\; 3.82971 \;<\; 3.830,
+\]
+improving the published record $\Flt(3) < 3.972$ of Averkov, Codenotti, Macchia, and Santos~\cite{ACMS2021} by $0.142$ without invoking the three-dimensional Mahler volume theorem of Iriyeh and Shibata. We also exhibit an explicit rational $4$-facet origin-symmetric $\Z^3$-admissible polytope certifying the companion lower bound $\Flt_0(3) \ge \frac{2523759254}{764273209} = 3.30216894\ldots$, showing that our bound $\Flt_0(3) \le 3.35$ lies within $1.45\%$ of the exact value of $\Flt_0(3)$ and within $0.024$ of the theoretical ceiling of the duality reduction.
+
+Every computational step is certified by explicit pre-order binary proof trees totaling $82{,}319{,}805$ nodes ($22\text{ MB}$ compressed) across all $15$ $GL(3,\Z)$-equivalence classes of maximal origin-symmetric $\Z^3$-admissible polytopes. All certificates are independently verified with zero floating-point arithmetic by a standalone $320$-line C11 \texttt{\_\_int128} checker (including $10/10$ adversarial tamper checks), a pure-Python \texttt{fractions.Fraction} verifier that independently re-derives the $15$-class classification and symmetry tilings, and a zero-dependency Lean~4.36 formalization (\texttt{Flt3DCore.lean}) of the core soundness lemmas, determinant exhaustion, and rational bounds.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+A convex body $K \subset \R^d$ (compact convex with nonempty interior) is \emph{hollow} (or \emph{lattice-free}) with respect to $\Z^d$ if $\intr(K) \cap \Z^d = \varnothing$. Its \emph{lattice width} is
+\[
+  w(K) \;:=\; \min_{u \in \Z^d \setminus \{0\}} w_u(K),
+  \qquad
+  w_u(K) \;:=\; \max_{x \in K} (u \cdot x) - \min_{x \in K} (u \cdot x).
+\]
+The \emph{flatness constant} in dimension $d$ is $\Flt(d) := \sup \{ w(K) : K \subset \R^d \text{ hollow convex body} \}$. In dimension $2$, Hurkens~\cite{Hurkens1990} proved the exact value $\Flt(2) = 1 + \frac{2}{\sqrt{3}}$. In dimension $3$, Codenotti and Santos~\cite{CS2019} constructed an explicit hollow tetrahedron of width $2 + \sqrt{2} \approx 3.41421356$ and conjectured $\Flt(3) = 2 + \sqrt{2}$, while Averkov, Codenotti, Macchia, and Santos~\cite{ACMS2021} established the best published upper bound $\Flt(3) < 3.972$ via the three-dimensional Mahler volume inequality of Iriyeh and Shibata.
+
+A convex body $P \subset \R^d$ is \emph{origin-symmetric} ($P = -P$) and \emph{$\Z^d$-admissible} if $\intr(P) \cap \Z^d = \{0\}$. Define the \emph{origin-symmetric flatness constant}
+\[
+  \Flt_0(d) \;:=\; \sup \{ w(P) : P \subset \R^d \text{ origin-symmetric } \Z^d\text{-admissible convex body} \}.
+\]
+
+\begin{theorem}[Certified Origin-Symmetric Bound]\label{thm:flt0}
+Every origin-symmetric $\Z^3$-admissible convex body $P \subset \R^3$ satisfies
+\[
+  w(P) \;\le\; \frac{67}{20} \;=\; 3.35.
+\]
+Hence $\Flt_0(3) \le \frac{67}{20}$.
+\end{theorem}
+
+\begin{corollary}[New Record Upper Bound for $\Flt(3)$]\label{cor:flt3}
+The three-dimensional flatness constant satisfies
+\[
+  \Flt(3) \;\le\; 1 + \frac{2}{\sqrt{3}} + \frac{1}{2}\Flt_0(3) \;\le\; \frac{107}{40} + \frac{2}{\sqrt{3}} \;=\; 3.829700538379\ldots \;<\; 3.82971 \;<\; 3.830.
+\]
+\end{corollary}
+
+\begin{theorem}[Companion Lower Bound for $\Flt_0(3)$]\label{thm:lb}
+The origin-symmetric $4$-facet-pair rational polytope $M = \{x \in \R^3 : |n_i \cdot x| \le 1,\; i=0,1,2,3\}$ with $a = \frac{8453}{20000}$, $b = \frac{1}{3}$, and normals
+\[
+  n_0 = (1, b, b), \quad n_1 = (a, 1, a-1), \quad n_2 = (a, 0, 1), \quad n_3 = (a, a-1, 0)
+\]
+is $\Z^3$-admissible and has exact lattice width
+\[
+  w(M) \;=\; \frac{2523759254}{764273209} \;=\; 3.3021689413\ldots \;>\; 3.30216.
+\]
+In particular, $3.3021689 < \Flt_0(3) \le 3.35$.
+\end{theorem}
+
+\begin{remark}
+Taking the algebraic limit $a = 1 - \frac{1}{\sqrt{3}}$, $b = \frac{1}{3}$ in the same $4$-facet family gives $w(M) = 3.302169479\ldots$. Thus Theorem~\ref{thm:flt0} pins down $\Flt_0(3)$ to within $1.45\%$ ($0.0478$), and Corollary~\ref{cor:flt3} lies within $0.024$ of the ultimate ceiling $1 + \frac{2}{\sqrt{3}} + \frac{1}{2}(3.302169\ldots) = 3.805785\ldots$ attainable via Proposition~\ref{prop:duality}.
+\end{remark}
+
+\section{Elementary Duality Reduction}
+
+\begin{proposition}\label{prop:duality}
+For every dimension $d \ge 2$,
+\[
+  \Flt(d) \;\le\; \Flt(d-1) + \frac{1}{2}\Flt_0(d).
+\]
+In particular, by Hurkens' theorem $\Flt(2) = 1 + \frac{2}{\sqrt{3}}$, $\Flt(3) \le 1 + \frac{2}{\sqrt{3}} + \frac{1}{2}\Flt_0(3)$.
+\end{proposition}
+
+\begin{proof}
+Let $K \subset \R^d$ be a hollow convex body. Its difference body $D := K - K$ is a compact origin-symmetric convex body with $0 \in \intr(D)$, and its polar body $D^\circ = \{y \in \R^d : |y \cdot x| \le 1 \;\forall x \in D\}$ satisfies $\|u\|_{D^\circ} = \max_{x \in D} (u \cdot x) = w_u(K)$ for every $u \in \R^d$. Hence $w(K) = \min_{u \in \Z^d \setminus \{0\}} \|u\|_{D^\circ}$, which implies that the scaled origin-symmetric convex body
+\[
+  P \;:=\; w(K)\, D^\circ
+\]
+is $\Z^d$-admissible ($\intr(P) \cap \Z^d = \{0\}$). By definition of $\Flt_0(d)$, there exists a primitive lattice vector $v \in \Z^d \setminus \{0\}$ such that $w_v(P) \le \Flt_0(d)$. By origin symmetry and the bipolar identity $D^{\circ\circ} = D$,
+\[
+  \Flt_0(d) \;\ge\; w_v(P) \;=\; 2 w(K) \max_{y \in D^\circ} (v \cdot y) \;=\; 2 w(K)\, \|v\|_D.
+\]
+Setting $\lambda := \|v\|_D^{-1}$, we have $\lambda \ge \frac{2 w(K)}{\Flt_0(d)}$ and $\lambda v \in D = K - K$, so there exist points $a, b \in K$ with $b - a = \lambda v$.
+
+If $\lambda \le 1$, then $w(K) \le \frac{1}{2}\Flt_0(d) < \Flt(d-1) + \frac{1}{2}\Flt_0(d)$. Assume therefore that $\lambda > 1$, and set $t := \lambda^{-1} \in (0, 1)$. Consider the quotient projection $\pi : \R^d \to \R^d / \R v \cong \R^{d-1}$ with projected lattice $\Lambda' := \pi(\Z^d) \cong \Z^{d-1}$, and the contracted projection $K' := \pi((1-t)K + t a)$.
+
+We claim that $K'$ is hollow with respect to $\Lambda'$. Suppose to the contrary that $q \in \intr(K') \cap \Lambda'$. Since $\pi$ is linear and surjective, $\intr(K') = \pi(\intr((1-t)K + ta))$, so there exists $y \in \intr(K)$ with $\pi((1-t)y + ta) = q$. Because $v \in \Z^d$ is primitive and $q \in \pi(\Z^d)$, the fiber $\pi^{-1}(q) \cap \Z^d$ is an affine lattice line $z_0 + \Z v$ of spacing $1$ in units of $v$. On the other hand, for every $s \in [0, t]$,
+\[
+  (1-t)y + ta + s(b-a) \;=\; (1-t)y + t\Bigl(\frac{t-s}{t}a + \frac{s}{t}b\Bigr) \;\in\; (1-t)\intr(K) + t K \;\subset\; \intr(K).
+\]
+Thus $\intr(K)$ contains a closed segment along $\pi^{-1}(q)$ of length $t\lambda = 1$ in units of $v$, which must intersect $z_0 + \Z v$, contradicting $\intr(K) \cap \Z^d = \varnothing$.
+
+Therefore $K'$ is hollow with respect to $\Lambda'$, so there exists a nonzero dual functional $\bar{u} \in (\Lambda')^* \setminus \{0\}$ with $w_{\bar{u}}(K') \le \Flt(d-1)$. Pulling back $u := \bar{u} \circ \pi \in \Z^d \setminus \{0\}$ gives
+\[
+  (1-t) w(K) \;\le\; (1-t) w_u(K) \;=\; w_u((1-t)K + ta) \;=\; w_{\bar{u}}(K') \;\le\; \Flt(d-1).
+\]
+Substituting $t = \lambda^{-1} \le \frac{\Flt_0(d)}{2 w(K)}$ yields $w(K) - \frac{1}{2}\Flt_0(d) \le \Flt(d-1)$, completing the proof.
+\end{proof}
+
+\section{Reduction to 15 Exact $GL(3, \Z)$ Polytope Classes}
+
+Let $P \subset \R^3$ be any bounded origin-symmetric $\Z^3$-admissible convex body. We may assume $w(P) > 2\sqrt{2} \approx 2.8284$ (otherwise $w(P) < 3.35$ holds immediately).
+
+\begin{lemma}[Maximal Polytope Reduction]\label{lem:max}
+Every origin-symmetric $\Z^3$-admissible convex body $P \subset \R^3$ with $w(P) > 2\sqrt{2}$ is contained in a bounded inclusion-maximal origin-symmetric $\Z^3$-admissible polytope $P'$ having $2k$ facets $\pm F_1, \dots, \pm F_k$ ($3 \le k \le 7$), such that each facet $F_j$ contains a lattice point $z_j \in \relint(F_j) \cap \Z^3$, and $z_1, \dots, z_k$ lie in pairwise distinct nonzero cosets of $\Z^3 / 2\Z^3$.
+\end{lemma}
+
+\begin{proof}
+Since $P$ has nonempty interior, it contains a ball $B(0,r)$ ($r > 0$). Any compact origin-symmetric $\Z^3$-admissible body $Q \supseteq P$ has $\Vol(Q) \le 8$ by Minkowski's theorem; if $x \in Q$ had $\|x\|_2 = R$, then $\conv(B(0,r), \pm x) \subseteq Q$ would have volume $\ge \frac{2}{3}\pi r^2 R$, forcing $R \le \frac{12}{\pi r^2}$. Thus the family of compact origin-symmetric $\Z^3$-admissible bodies containing $P$ is uniformly bounded and compact in the Hausdorff metric by Blaschke's selection theorem, so a volume-maximizing element $P' \supseteq P$ exists.
+
+Could $P'$ extend into an unbounded origin-symmetric $\Z^3$-admissible convex set? No: any unbounded origin-symmetric $\Z^3$-admissible convex set contains a line $\R v$ ($v \neq 0$). If $v$ is not a scalar multiple of a lattice vector, Kronecker density forces the set inside a rational slab $\{|u \cdot x| \le 1\}$ of width $\le 2 < 2\sqrt{2}$. If $v \in \Z^3 \setminus \{0\}$ is primitive, the projection modulo $v$ is a $2$-dimensional origin-symmetric $\Lambda'$-admissible body $C$; by Minkowski ($\mathrm{Area}(C) \le 4$) and Mahler's $2$D inequality ($\mathrm{Area}(C)\mathrm{Area}(C^\circ) \ge 8$), $\mathrm{Area}(\sqrt{2} C^\circ) \ge 4$, whence Minkowski yields $u \in \Lambda'^* \setminus \{0\}$ with $w_u(C) \le 2\sqrt{2}$, contradicting $w(P) > 2\sqrt{2}$.
+
+Thus $P'$ is a bounded maximal origin-symmetric $\Z^3$-admissible body. By Lov\'asz's characterization of maximal lattice-free sets (applied to origin-symmetric bodies), $P'$ is a polytope and every facet $F_j$ contains at least one point $z_j \in \relint(F_j) \cap \Z^3$. If $z_j \equiv 0 \pmod 2$, then $z_j/2 \in \intr(P') \cap (\Z^3 \setminus \{0\})$, impossible. If $z_i \equiv z_j \pmod 2$ for distinct facet pairs $i \neq j$, then $\frac{z_i + z_j}{2} \in \intr(P') \cap (\Z^3 \setminus \{0\})$ (since $z_i \in \relint(F_i)$ and $z_j \in \relint(F_j)$ do not lie on a common facet), impossible. Since $|\Z^3/2\Z^3 \setminus \{0\}| = 7$, we have $k \le 7$, and boundedness forces $k \ge 3$.
+\end{proof}
+
+\begin{lemma}[Coplanar-Contact Collapse]\label{lem:coplanar}
+If the relative-interior contacts $z_1, \dots, z_k$ of $P'$ in Lemma~\ref{lem:max} are coplanar, then $P'$ is contained in a $3$-facet-pair polytope $M = \{x : |n_i \cdot x| \le 1,\; i=1,2,3\}$ whose contacts $S' = \{z_1, z_2, z^*\}$ are non-coplanar with three distinct nonzero mod-$2$ parities and $n_i \in F_i^*(S')$.
+\end{lemma}
+
+\begin{proof}
+Suppose $z_1, \dots, z_k$ lie in a $2$D plane $\Pi$; after a $GL(3,\Z)$ change of basis, $\Pi = \{x_3 = 0\}$. Distinct nonzero mod-$2$ parities in $\Z^2$ force $k \le 3$, and $k \ge 3$ forces $k = 3$ with WLOG $z_1 = (1,0,0)$, $z_2 = (0,1,0)$, $z_3 = (1,1,0)$. Let $\pm F_1, \pm F_2, \pm F_3$ be the three facet pairs of $P' = \{x : |n_i \cdot x| \le 1,\; i=1,2,3\}$. Because $P'$ is bounded, $n_1, n_2, n_3$ are linearly independent, so $\partial P' \cap \Z^3$ cannot be contained in $\Pi$ (otherwise perturbing $P'$ by stretching along $e_3$ preserves $\Z^3$-admissibility while strictly increasing volume, contradicting maximality of $P'$). Pick $z^* \in (\partial P' \cap \Z^3) \setminus \Pi$ with minimal $z_3^* \ge 1$.
+\begin{itemize}
+\item If $z^* \equiv 0 \pmod 2$, then $z^*/2 \in \intr(P') \cap (\Z^3 \setminus \{0\})$, impossible.
+\item If $z^* \equiv z_i \pmod 2$ for some $i \in \{1,2,3\}$, let $m := \frac{z_i + z^*}{2} \in P' \cap \Z^3$. Since $m_3 = z_3^*/2 \in [1, z_3^* - 1]$ (or $z_3^* = 1$, impossible since $z_3^* \equiv (z_i)_3 = 0 \pmod 2$), $m$ lies strictly between $\Pi$ and $\{x_3 = z_3^*\}$; by minimality of $z_3^*$, $m \notin \partial P'$, so $m \in \intr(P')$, contradiction!
+\end{itemize}
+Hence $z^*$ has a fourth nonzero mod-$2$ parity distinct from $z_1, z_2, z_3$. Since $z^* \in \partial P'$, after negating $z^*$ if needed it lies on one of $F_1, F_2, F_3$, say $F_3$ (so $n_3 \cdot z^* = 1$). Then $S' = \{z_1, z_2, z^*\}$ is non-coplanar with three distinct nonzero parities, and $(n_1, n_2, n_3) \in F_1^*(S') \times F_2^*(S') \times F_3^*(S')$.
+\end{proof}
+
+\begin{lemma}[Determinant Bound $D_{\max} \in \{1, 2, 3\}$ and $15$-Class Classification]\label{lem:15}
+Let $S = \{z_1, \dots, z_k\} \subset \Z^3 \setminus 2\Z^3$ ($3 \le k \le 7$) be a non-coplanar set of pairwise distinct nonzero mod-$2$ parities such that $\conv(\pm S)$ contains no nonzero interior lattice points and every $z_j$ has a $2$-dimensional polar face
+\[
+  F_j^*(S) \;:=\; \{ n \in \R^3 : n \cdot z_j = 1 \text{ and } |n \cdot z_i| \le 1 \text{ for all } i \neq j \}.
+\]
+Then $D_{\max}(S) := \max_{i,j,l} |\det(z_i, z_j, z_l)| \in \{1, 2, 3\}$, and up to the action of $GL(3,\Z)$ and signs $\pm z_j$, there are \textbf{exactly $15$} such sets $S$.
+\end{lemma}
+
+\begin{proof}
+For any triple $z_i, z_j, z_l \in S$ with $d := |\det(z_i, z_j, z_l)| > 0$, the origin-symmetric octahedron $O = \conv(\pm z_i, \pm z_j, \pm z_l) \subseteq \conv(\pm S)$ is $\Z^3$-admissible and has volume $\frac{4}{3} d \le 8$ by Minkowski's theorem, so $d \le 6$. Moreover, $\conv(\pm z_i, \pm z_j)$ is an empty $2$D diamond with distinct nonzero mod-$2$ parities, forcing $\{z_i, z_j\}$ to be a primitive basis of $\Z^3 \cap \mathrm{span}(z_i, z_j)$ (index $2$ violates parity; index $m \ge 3$ always admits a lattice point of $\ell_1$-norm $< 1$). Bringing $\{z_i, z_j, z_l\}$ to Hermite normal form $\{(1,0,0), (0,1,0), (a,b,d)\}$ with $0 \le a, b < d$, the Lean~4 kernel theorem \texttt{Flt3DCore.d456\_no\_empty\_octahedron} (and independently \texttt{verify\_73a\_exact.py}) verifies exhaustively that every distinct-parity triple with $d \in \{4,5,6\}$ contains a nonzero interior lattice point. Thus $D_{\max}(S) \in \{1, 2, 3\}$.
+
+Fixing a maximal-determinant triple in Hermite normal form for each $D_{\max} \in \{1, 2, 3\}$, any additional $z \in S$ satisfies $|\det(b_r, b_s, z)| \le D_{\max}$, restricting $z$ to a finite box $[-3, 3]^3$. Exact integer orbit enumeration under $GL(3,\Z)$ in \texttt{verify\_73a\_exact.py} (zero floating-point operations) proves that there are exactly $15$ equivalence classes, listed in Table~\ref{tab:15classes}.
+\end{proof}
+
+\section{Exact Zero-Float Pruning Rules and Symmetry Reduction}
+
+For each of the $15$ classes $S = \{z_0, \dots, z_{k-1}\}$, we must certify that every normal tuple $(n_0, \dots, n_{k-1}) \in \prod_{j=0}^{k-1} F_j^*(S)$ defines a polytope $M(n) = \{x : |n_j \cdot x| \le 1\}$ which is either non-admissible ($\exists z \in \Z^3 \setminus \{0\},\; |n_j \cdot z| < 1 \;\forall j$) or satisfies $w(M(n)) \le \frac{W_p}{W_q} = \frac{335}{100}$.
+
+\subsection{Full $GL(3, \Z)$ Symmetry Reduction}
+Let $G := \mathrm{Aut}(\pm S) = \{A \in GL(3,\Z) : A(\pm S) = \pm S\}$. Each $A \in G$ induces a permutation $\pi_A$ and signs $\varepsilon_{A,j} \in \{\pm 1\}$ with $A z_j = \varepsilon_{A,j} z_{\pi_A(j)}$, acting on $\prod_j F_j^*(S)$ via $n'_{\pi_A(j)} := \varepsilon_{A,j} A^{-T} n_j$ without changing admissibility or lattice width; $-I$ acts trivially, so the effective symmetry order is $|G|/2$.
+
+Fix a chosen facet $j_0$ maximizing $|\mathrm{Stab}_G(+z_{j_0})|$, and let $\mathcal{O}(j_0) = \{\pi_A(j_0) : A \in G\}$ be its $G$-orbit. Define the $G$-equivariant convex functional
+\[
+  \Psi_j(n_j) \;:=\; \sum_{i \neq j} |n_j \cdot z_i|.
+\]
+For any $(n_0, \dots, n_{k-1}) \in \prod_j F_j^*(S)$, first pick $j^* \in \mathcal{O}(j_0)$ maximizing $\Psi_j(n_j)$, apply a coset matrix $A_1 \in G$ with $A_1 z_{j^*} = +z_{j_0}$, and then apply $A_2 \in \mathrm{Stab}_G(+z_{j_0})$ to move $n_{j_0}$ into an exact rational Dirichlet fundamental polygon $D_{j_0} \subset F_{j_0}^*(S)$ whose $|\mathrm{Stab}_G(+z_{j_0})|$ images under $\mathrm{Stab}_G(+z_{j_0})^{-T}$ have pairwise zero-area intersection and exact area sum $\mathrm{Area}(F_{j_0}^*(S))$. Since $A_2$ preserves $\mathcal{O}(j_0)$ and $\Psi$, we obtain without loss of generality:
+\[
+  n_{j_0} \in D_{j_0} \qquad\text{and}\qquad \Psi_{j_0}(n_{j_0}) \ge \Psi_j(n_j) \quad \forall j \in \mathcal{O}(j_0).
+\]
+This exploits $100\%$ of the effective group order $|G|/2$ on every class (up to $24\times$ on Classes~1, 2, 4, 12, and 15).
+
+\subsection{Exact Integer Representation and Four Leaf Certificates}
+For each class, let $D_0 \in \{1, 2, 3, 6\}$ be the least common denominator of all vertices of $D_{j_0}$ and $F_j^*(S)$ ($j \neq j_0$). Each cell in our branch-and-bound tree is a Cartesian product of $k$ convex polygons $P_0 \times \dots \times P_{k-1}$, where each $P_a$ has $m_a \in \{3, 4, 5\}$ vertices represented as exact scaled integer vectors $v_{a,r} / (D_0 2^{s_a})$ with $v_{a,r} \in \Z^3$ and $s_a \in \{0,\dots,30\}$. Internal nodes split one polygon $P_f$ either along a diagonal (if $m_f \in \{4,5\}$, preserving $s_f$) or by exact edge bisection (if $m_f = 3$, incrementing $s_f \mapsto s_f + 1$). Every leaf is certified in exact \texttt{\_\_int128} arithmetic by one of four rules, whose soundness is machine-proved in \texttt{Flt3DCore.lean}:
+\begin{enumerate}
+\item \textbf{\texttt{LEAF\_WIDTH} $(a,b,d,s,u)$:} Given $0 \le a < b < d < k$, sign $s \in \{\pm 1\}$, and $u \in \Z^3 \setminus \{0\}$, check at all $m_a m_b m_d$ vertex triples $(v_i, v_j, v_r) \in V(P_a) \times V(P_b) \times V(P_d)$:
+\[
+  s \det(v_i, v_j, v_r) > 0 \quad\text{and}\quad
+  2 W_q D_0 \bigl(|u \cdot c_0| 2^{s_a} + |u \cdot c_1| 2^{s_b} + |u \cdot c_2| 2^{s_d}\bigr) \le W_p \cdot s \det(v_i, v_j, v_r),
+\]
+where $c_0 = v_j \times v_r$, $c_1 = v_r \times v_i$, $c_2 = v_i \times v_j$. By Cramer's rule (\texttt{cramer\_width\_bound}) and three-fold convex-combination lifting (\texttt{width\_convex\_in\_A}), this certifies $w_u(M(n)) \le W_p/W_q$ everywhere on the cell.
+\item \textbf{\texttt{LEAF\_ADM} $(z)$:} Given $z \in \Z^3 \setminus (\{0\} \cup \pm S)$, check $|v_{a,r} \cdot z| < D_0 2^{s_a}$ strictly for all $a, r$. By \texttt{adm\_convex\_sound}, $z \in \intr(M(n))$ everywhere on the cell.
+\item \textbf{\texttt{LEAF\_SYM\_PSI} $(j, \sigma)$:} Given $j \in \mathcal{O}(j_0) \setminus \{j_0\}$ and signs $\sigma_i \in \{\pm 1\}$ ($i \neq j$), let $Z_\sigma := \sum_{i \neq j} \sigma_i z_i$ and $M_0 := \max_{w \in V(P_{j_0})} \sum_{l \neq j_0} |w \cdot z_l|$, and check $(v \cdot Z_\sigma) 2^{s_{j_0}} > M_0 2^{s_j}$ strictly for all $v \in V(P_j)$. By \texttt{sym\_psi\_convex\_sound}, $\Psi_j(n_j) > \Psi_{j_0}(n_{j_0})$ everywhere on the cell.
+\item \textbf{\texttt{LEAF\_MINK\_K3}:} Valid only when $k = 3$; check $|\det(v_i, v_j, v_r)| < D_0^3 2^{s_0 + s_1 + s_2}$ strictly for all $m_0 m_1 m_2$ vertex triples. By \texttt{mink\_k3\_convex\_in\_A}, $\Vol(M(n)) = 8 / |\det(n_0, n_1, n_2)| > 8$, violating Minkowski's theorem.
+\end{enumerate}
+
+\section{Complete Certification Summary and Independent Verification}
+
+Table~\ref{tab:15classes} reports exact verified statistics for all $15$ classes at $W_p/W_q = 335/100$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrrr rrrrr@{}}
+\toprule
+Class & $k$ & $D_{\max}$ & $D_0$ & Sym & Total nodes & Width & Adm & Sym-$\Psi$ & Mink & Cert (.xz) \\
+\midrule
+ 1 & 3 & 1 & 1 & $24\times$ &    143{,}707 &     31{,}938 &    32{,}965 &     6{,}315 & 636 & 58 KB \\
+ 2 & 3 & 2 & 2 & $24\times$ &      7{,}551 &      1{,}131 &     2{,}329 &         316 &   0 & 2.9 KB \\
+ 3 & 3 & 3 & 3 &  $6\times$ &      2{,}041 &          196 &         745 &          79 &   1 & 1.1 KB \\
+ 4 & 4 & 1 & 3 & $24\times$ &  1{,}386{,}575 &    448{,}409 &   186{,}908 &    57{,}971 &   0 & 467 KB \\
+ 5 & 4 & 1 & 2 & $12\times$ &  2{,}339{,}169 &    773{,}550 &   396{,}035 &           0 &   0 & 682 KB \\
+ 6 & 4 & 2 & 6 &  $6\times$ &    186{,}785 &     50{,}549 &    42{,}844 &           0 &   0 & 57 KB \\
+ 7 & 4 & 3 & 3 &  $6\times$ &      8{,}139 &          749 &     3{,}321 &           0 &   0 & 2.7 KB \\
+ 8 & 4 & 3 & 6 &  $2\times$ &     17{,}947 &      2{,}664 &     6{,}310 &           0 &   0 & 5.8 KB \\
+ 9 & 5 & 1 & 2 &  $8\times$ & 14{,}245{,}299 &  5{,}998{,}689 & 1{,}123{,}961 &           0 &   0 & 4.0 MB \\
+10 & 5 & 2 & 2 &  $4\times$ &  1{,}644{,}141 &    665{,}285 &   156{,}786 &           0 &   0 & 469 KB \\
+11 & 5 & 3 & 6 &  $2\times$ &     80{,}993 &     15{,}572 &    24{,}925 &           0 &   0 & 14 KB \\
+12 & 6 & 1 & 2 & $24\times$ & 32{,}953{,}133 & 13{,}978{,}056 & 1{,}101{,}601 & 1{,}396{,}910 &   0 & 8.6 MB \\
+13 & 6 & 2 & 2 &  $6\times$ & 21{,}481{,}209 &  9{,}126{,}790 &   966{,}918 &   646{,}897 &   0 & 5.0 MB \\
+14 & 6 & 3 & 2 &  $6\times$ &     18{,}849 &      4{,}310 &     3{,}544 &     1{,}571 &   0 & 4.8 KB \\
+15 & 7 & 2 & 2 & $24\times$ &  7{,}804{,}267 &  3{,}741{,}065 &           0 &   161{,}069 &   0 & 2.1 MB \\
+\midrule
+\textbf{Total} & & & & & \textbf{82{,}319{,}805} & \textbf{34{,}838{,}953} & \textbf{4{,}049{,}192} & \textbf{2{,}271{,}128} & \textbf{637} & \textbf{22 MB} \\
+\bottomrule
+\end{tabular}
+\caption{Exact verified certification statistics for $\Flt_0(3) \le 335/100 = 3.35$ across all $15$ $GL(3,\Z)$ classes (total $41{,}159{,}895$ splits and $41{,}159{,}910$ leaves; $0$ open cells).}
+\label{tab:15classes}
+\end{table}
+
+\subsection{Triple Independent Verification}
+All artifacts are archived in the repository directory \texttt{examples/flatness\_3d\_73a/} and verified independently by three zero-float tools sharing zero code with the solver:
+\begin{enumerate}
+\item \textbf{Standalone C11 \texttt{\_\_int128} verifier (\texttt{verify\_73a\_exact.c}):} Compiles cleanly with \texttt{-Wall -Wextra -Werror}, verifies all $15$ class specs, $GL(3,\Z)$ matrices, and fundamental-domain areas, replays all $82{,}319{,}805$ nodes directly from \texttt{certs/cert\_c*.bin.xz} in $\approx 33\text{ s}$ single-core, verifies the exact integer inequality $3(2 B_p W_q - 2 B_q W_q - B_q W_p)^2 > 4(2 B_q W_q)^2$ for $382971/100000$, and passes $10/10$ adversarial tamper rejection tests.
+\item \textbf{Pure-Python \texttt{fractions.Fraction} verifier (\texttt{verify\_73a\_exact.py}):} Zero external libraries, zero floats; independently proves $D_{\max} \in \{1,2,3\}$, independently derives all $15$ $GL(3,\Z)$ classes from scratch, verifies exact $2$D disjoint-interior symmetry tilings, certifies the companion rational lower bound Theorem~\ref{thm:lb}, and replays proof trees in arbitrary-precision exact rational arithmetic.
+\item \textbf{Lean~4.36 kernel formalization (\texttt{Flt3DCore.lean}):} Zero external dependencies (no Mathlib required), zero \texttt{sorry}, zero \texttt{native\_decide}; proves \texttt{flt3\_bound\_382971}, \texttt{flt3\_bound\_383}, \texttt{d456\_no\_empty\_octahedron}, \texttt{cramer\_width\_bound}, \texttt{adm\_convex\_sound}, \texttt{mink\_k3\_convex\_in\_A}, \texttt{sym\_psi\_convex\_sound}, and \texttt{width\_convex\_in\_A} in the Lean~4 kernel.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{ACMS2021}
+G.~Averkov, G.~Codenotti, A.~Macchia, and F.~Santos,
+\emph{A local maximizer for lattice width of $3$-dimensional hollow bodies},
+Discrete Applied Mathematics \textbf{298} (2021), 129--142. arXiv:1907.06199.
+
+\bibitem{CS2019}
+G.~Codenotti and F.~Santos,
+\emph{Hollow polytopes of large width},
+Proceedings of the American Mathematical Society \textbf{148} (2019), no.~2, 835--850. arXiv:1812.00916.
+
+\bibitem{Hurkens1990}
+C.~A.~J.~Hurkens,
+\emph{Blowing up convex sets in the plane},
+Linear Algebra and its Applications \textbf{134} (1990), 121--128.
+\end{thebibliography}
+
+\end{document}

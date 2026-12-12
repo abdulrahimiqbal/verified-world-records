@@ -1,0 +1,16 @@
+{
+  "wall_s": 61.34121608734131,
+  "bb4_fast_cnt": 367,
+  "bb4_plain_cnt": 367,
+  "bb4_match": true,
+  "path_summary": [
+    "paths.txt: path check: 30 partitions, 990 node checks, 0 cap/S violations, 0 Seff violations",
+    "paths_lift.txt: path check: 40 partitions, 1320 node checks, 0 cap/S violations, 0 Seff violations",
+    "paths3.txt: path check: 120 partitions, 3960 node checks, 0 cap/S violations, 0 Seff violations",
+    "paths2.txt: path check: 3000 partitions, 99000 node checks, 0 cap/S violations, 0 Seff violations"
+  ],
+  "alt_done": [
+    "total tasks generated (D=3): 94024 tasksHash=8a859ed117056cdc",
+    "done in 9.10s (8 threads): nodes=19746682 hypExact=1761015 leaves=0 violations(H5>tau)=0 consistencyFail=0"
+  ]
+}

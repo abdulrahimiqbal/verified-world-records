@@ -1,0 +1,8 @@
+selftest: AVX2-u16 bad=0, AVX2-u8 bad=0, pairTable bad=0 (22732 placements)
+loaded H5LS: 277208736 keys, 13 levels, floor=4752/13440
+tau = 4756/13440 = 0.353869048 (4756.0000/13440); thr31=38649462784; roots=903; DSYM=12
+total tasks generated (D=3): 94024 tasksHash=8a859ed117056cdc
+SHARD 3/8 (11753 tasks)
+done in 60.68s (16 threads): nodes=618981855 hypExact=34386964 leaves=0 violations(H5>tau)=0 consistencyFail=0
+time split: frames+RMQ=37.5% PE=10.2% coupled=40.5% batchParent=11.0% dir+other=0.8%
+prunes: pre1=220058330 pre2=0 pe=30382572 grp=135385762(evals 156398654) grp2=0(evals 0) dir=42 lex=7670595

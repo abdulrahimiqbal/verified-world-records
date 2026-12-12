@@ -1,0 +1,211 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Sidon Subsets of $(4,5)$-Sets: The Constant is at Least $7/13$}
+\author{Rahim Iqbal}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A finite set $A \subset \mathbb{R}$ is a $(4,5)$-set if every four-element subset of $A$ determines at least five distinct pairwise differences. Erd\H{o}s Problem \#757 asks for the largest constant $c > 0$ such that every $(4,5)$-set $A$ contains a Sidon subset of size at least $c|A|$. Previous lower bounds were $1/2$ (Gy\'arf\'as--Lehel, 1995), $9/17 \approx 0.5294$ (Ma--Tang, 2026), $17/32 = 0.53125$ (Gilson, 2026), and $8/15 \approx 0.5333$ (Ouahchi, 2026), against an upper bound of $5/9 \approx 0.5556$.
+
+We improve the lower bound to
+\[
+c \ge \frac{7}{13} \approx 0.53846,
+\]
+closing $23.1\%$ of the remaining gap $[8/15, 5/9]$. Our proof establishes the sharp transversal inequality
+\[
+13\,\tau(H) \le 3n(H) + 3m(H) + c(H)
+\]
+for every hypergraph $H$ in the class $\mathcal{K}$ of linear, $3$-uniform, $F_7$-free hypergraphs containing no nonempty $3$-regular subhypergraph, where $n(H)$, $m(H)$, and $c(H)$ denote the numbers of non-isolated vertices, edges, and connected components of $H$, respectively. Because the $3$-term arithmetic progression hypergraph $H_A$ of any $(4,5)$-set $A$ lies in $\mathcal{K}$ and satisfies $m(H_A) \le n(H_A) - 2c(H_A)$, we obtain $13\,\tau(H_A) \le 6n(H_A) - 5c(H_A)$ and hence $h(A) \ge \frac{7}{13}|A| + \frac{5}{13}c(H_A)$.
+
+A key structural simplification is that the entire leafy minimum-counterexample analysis (Claims 4.1--4.6) is proved purely mathematically via two new lemmas for class $\mathcal{K}$---the Cut-Vertex Lemma for light components and the Adjacent-Pair Compatibility Lemma---completely eliminating any local configuration case search in the leafy branch. The complete proof has been formally verified in Lean~4 against the verbatim \texttt{formal-conjectures} statement of Erd\H{o}s Problem \#757 with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+\end{abstract}
+
+\section{Introduction}
+
+A finite set $A \subset \mathbb{R}$ is a \emph{Sidon set} if all pairwise sums $a + b$ ($a \le b$, $a,b \in A$) are distinct, and a \emph{$(4,5)$-set} if every $4$-element subset $B \subset A$ determines at least five distinct differences $|B - B| \ge 9$ (equivalently, at least five distinct positive differences). Let $h(A)$ denote the maximum cardinality of a Sidon subset of $A$. Erd\H{o}s Problem~\#757 asks to determine the optimal asymptotic density
+\[
+C_{5b} := \sup\bigl\{ c \in \mathbb{R} : h(A) \ge c|A| \text{ for every finite } (4,5)\text{-set } A \subset \mathbb{R} \bigr\}.
+\]
+The progression of known bounds on $C_{5b}$ is summarized below:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Bound & Reference & Method / Hypergraph Inequality \\
+\midrule
+$C_{5b} \ge 1/2 = 0.50000$ & Gy\'arf\'as--Lehel (1995) & $2$-colorability of progression hypergraph \\
+$C_{5b} \ge 9/17 \approx 0.52941$ & Ma--Tang (2026) & Henning--Yeo transversal inequality \\
+$C_{5b} \ge 17/32 = 0.53125$ & Gilson / OPL (2026) & $32\,\tau \le 8n + 7m + h$ on $\mathcal{K}$ \\
+$C_{5b} \ge 8/15 \approx 0.53333$ & Ouahchi (2026) & $15\,\tau \le 3n + 4m + 2c$ on linear $F_7$-free $3$-graphs \\
+\textbf{$C_{5b} \ge 7/13 \approx 0.53846$} & \textbf{This paper (2026)} & \textbf{$13\,\tau \le 3n + 3m + c$ on $\mathcal{K}$} \\
+$C_{5b} \le 5/9 \approx 0.55556$ & EPD / OPL (2026) & Self-similar construction ($|S_k|=11+9k$, $h=7+5k$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Why the $8/15$ Barrier Breaks}
+In a linear, $3$-uniform, $F_7$-free hypergraph $H$ (where $F_7$ is the $7$-vertex, $5$-edge hypergraph consisting of three edges sharing a hub vertex plus two disjoint transversal edges on the six remaining vertices), the $3$-regular generalized quadrangle / Fano-like obstructions force the edge weight in $15\,\tau \le 3n + 4m + 2c$ to exceed $3$. However, Ma and Tang~\cite{MT26} proved that the $3$-term arithmetic progression hypergraph $H_A$ of any $(4,5)$-set $A$ satisfies the strong sparsity bound $m(H') \le n(H') - 2c(H')$ for every nonempty subhypergraph $H' \subseteq H_A$. An immediate $3$-line consequence is that $H_A$ contains \emph{no nonempty $3$-regular subhypergraph}.
+
+Let $\mathcal{K}$ denote the class of finite, linear, $3$-uniform, $F_7$-free hypergraphs containing no nonempty $3$-regular subhypergraph. For any $H \in \mathcal{K}$, define the potential
+\[
+\varphi(H) := 3n(H) + 3m(H) + c(H) - 13\,\tau(H),
+\]
+where $n(H) = |V(H)|$ is the number of non-isolated vertices, $m(H) = |E(H)|$ is the number of edges, $c(H)$ is the number of connected components, and $\tau(H)$ is the transversal number. Notice that $\varphi(H) = 0$ is tight both on a single edge $(n,m,c,\tau) = (3,1,1,1)$ ($9+3+1-13=0$) and on $(10,7,1,4)$ configurations ($30+21+1-52=0$).
+
+\begin{theorem}[Main Transversal Inequality]\label{thm:main}
+For every hypergraph $H \in \mathcal{K}$,
+\[
+13\,\tau(H) \le 3n(H) + 3m(H) + c(H), \qquad\text{i.e.,}\qquad \varphi(H) \ge 0.
+\]
+\end{theorem}
+
+\begin{corollary}[Erd\H{o}s Problem \#757]\label{cor:757}
+For every finite $(4,5)$-set $A \subset \mathbb{R}$,
+\[
+h(A) \ge \frac{7}{13}|A| + \frac{5}{13}c(H_A) \ge \frac{7}{13}|A|.
+\]
+In particular, $C_{5b} \ge 7/13$.
+\end{corollary}
+
+\section{Reduction from $(4,5)$-Sets to Class $\mathcal{K}$}
+
+Given a finite $(4,5)$-set $A \subset \mathbb{R}$, let $H_A$ be the $3$-uniform hypergraph whose edges are the $3$-element subsets $\{a,b,c\} \subseteq A$ forming a $3$-term arithmetic progression ($a + c = 2b$ with $a < b < c$). As shown by Gy\'arf\'as--Lehel~\cite{GL95} and Ma--Tang~\cite{MT26}:
+\begin{enumerate}
+\item A subset $S \subseteq A$ is a Sidon set if and only if $A \setminus S$ is a transversal of $H_A$ (every $3$-term progression in $A$ meets $A \setminus S$, and no $4$-element subset of $A$ can have two equal non-progression differences without violating the $(4,5)$ condition). Thus $h(A) = |A| - \tau(H_A)$.
+\item $H_A$ is linear ($|e \cap f| \le 1$ for distinct $e,f \in H_A$) and $F_7$-free.
+\item Every nonempty subhypergraph $Q \subseteq H_A$ satisfies $m(Q) \le n(Q) - 2c(Q)$ (by the Ma--Tang linear-algebraic rank / difference-graph bound).
+\end{enumerate}
+
+\begin{lemma}[$H_A$ has no nonempty $3$-regular subhypergraph]\label{lem:no3reg}
+If $Q \subseteq H_A$ is nonempty, then $Q$ is not $3$-regular. Hence $H_A \in \mathcal{K}$.
+\end{lemma}
+\begin{proof}
+Suppose $Q \subseteq H_A$ is nonempty and every vertex $v \in V(Q)$ has $\deg_Q(v) = 3$. Double-counting incidences gives
+\[
+3m(Q) = \sum_{e \in Q} |e| = \sum_{v \in V(Q)} \deg_Q(v) = 3n(Q),
+\]
+so $m(Q) = n(Q)$. Since $Q$ is nonempty, $c(Q) \ge 1$, contradicting $m(Q) \le n(Q) - 2c(Q) \le n(Q) - 2$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:757} from Theorem~\ref{thm:main}]
+Since $H_A \in \mathcal{K}$, Theorem~\ref{thm:main} and $m(H_A) \le n(H_A) - 2c(H_A)$ give
+\[
+13\,\tau(H_A) \le 3n(H_A) + 3(n(H_A) - 2c(H_A)) + c(H_A) = 6n(H_A) - 5c(H_A) \le 6|A| - 5c(H_A),
+\]
+whence $h(A) = |A| - \tau(H_A) \ge \frac{7}{13}|A| + \frac{5}{13}c(H_A) \ge \frac{7}{13}|A|$.
+\end{proof}
+
+\section{Inductive Setup and Foundational Structural Lemmas}
+
+To close the leafy case cleanly, we strengthen Theorem~\ref{thm:main} slightly. Call a vertex $z \in V(E)$ a \emph{leaf} if $\deg_E(z) = 1$, and define the leafy extremal family $\mathcal{E}_{\mathrm{leaf}}$ to consist of all $E \in \mathcal{K}$ such that either $m(E) = 1$, or $(n(E), m(E), \tau(E)) = (10, 7, 4)$ and $E$ has a \emph{unique} leaf. Define
+\[
+\mathrm{Good}(E) :\Longleftrightarrow \varphi(E) \ge 0 \;\land\; \bigl(c(E)=1 \land E\text{ has a leaf} \land E \notin \mathcal{E}_{\mathrm{leaf}} \implies \varphi(E) \ge 1\bigr).
+\]
+Suppose for contradiction that Theorem~\ref{thm:main} (or $\mathrm{Good}$) fails on $\mathcal{K}$, and choose a minimum counterexample $H \in \mathcal{K}$ minimizing $m(H)$. By additivity of $\varphi$ across connected components, $c(H) = 1$ and $\varphi(H) \le 0$. Call a connected $C \in \mathcal{K}$ \emph{light} if $\varphi(C) \le 4$.
+
+The following foundational lemmas hold for every connected $G \in \mathcal{K}$ with $m(G) \le m(H)$ (formalized in \texttt{Basic.lean}):
+\begin{itemize}
+\item \textbf{Lemma 1a (Forced Non-Transversal Vertex):} If $v \in V(G)$ lies in no $\tau$-set of $G$, then $\varphi(G) \ge 5$. In particular, in every light $G$ (including $H$), every vertex lies in some $\tau$-set and $\tau(G - v) = \tau(G) - 1$.
+\item \textbf{Lemma 1b (Two Non-Adjacent Forced Vertices):} If distinct non-adjacent $u,v \in V(G)$ each lie in no $\tau$-set of $G$, then $\varphi(G) \ge 7$.
+\item \textbf{Lemma 1c (Incompatible Triple):} If $u, v_1, v_2 \in V(G)$ are distinct with $v_1, v_2$ non-adjacent in $G$, and neither $\{u, v_1\}$ nor $\{u, v_2\}$ is contained in any $\tau$-set of $G$, then $\varphi(G) \ge 1$.
+\item \textbf{Super-Lemma 3 (No Light Bridge):} If $\varphi(G) \le 0$, then no light subhypergraph $C \subset G$ ($c(C)=1$, $\varphi(C) \le 4$) attaches to $G \setminus C$ through only a single bridge edge $e \in G \setminus C$.
+\item \textbf{Cut-Vertex Lemma (No Light Cut Vertex):} If $\varphi(G) \le 0$, then no nonempty light subhypergraph $C \subsetneq G$ ($c(C)=1$, $\varphi(C) \le 4$) satisfies $V(C) \cap V(G \setminus C) \subseteq \{w\}$ for a single vertex $w$.
+\item \textbf{Adjacent-Pair Compatibility Lemma:} If $\varphi(G) \le 0$, $f \in G$, and $u \ne v \in f$ satisfy $\deg_G(u) \ge 2$ and $\deg_G(v) \ge 2$, then there exists a $\tau$-set $T$ of $G$ containing both $u$ and $v$.
+\end{itemize}
+
+\begin{proof}[Proof sketch of the Cut-Vertex and Adjacent-Pair Lemmas]
+For the Cut-Vertex Lemma, let $R = G \setminus C$ and $G_3 = R - w$. If $V(C) \cap V(R) = \{w\}$, then every $\tau$-set $T_3$ of $G_3$ combines with a $\tau$-set $T_C \ni w$ of the light component $C$ (via Lemma~1a) to cover $G$, so $\tau(G) \le \tau(C) + \tau(G_3)$. On the other hand, $n(G) = n(C) + n(G_3) + i_w$, $m(G) = m(C) + m(G_3) + d_w$ ($d_w = \deg_R(w) \ge 1$), and $c(G_3) \le 2d_w - i_w$. Since $\varphi(G_3) \ge 0$ and $\varphi(C) \ge 0$, we obtain $0 \ge \varphi(G) \ge \varphi(C) + \varphi(G_3) + d_w + 4 i_w \ge 1$, a contradiction.
+
+For Adjacent-Pair Compatibility, suppose no $\tau$-set of $G$ contains $\{u,v\}$, and set $D = G - \{u,v\}$. Then $\tau(D) = \tau(G) - 1$, $m(G) = m(D) + d_u + d_v - 1$ (since $u,v$ share $f$), and $n(G) = n(D) + 2 + i$. Every component of $D$ meets the boundary $B = N_G(u) \cup N_G(v)$ ($|B| \le 2d_u + 2d_v - 3$), and by the Cut-Vertex Lemma every light component of $D$ meets $B$ in at least $2$ vertices. Letting $\ell$ and $h$ be the numbers of light and heavy ($\varphi \ge 5$) components of $D$, we obtain
+\[
+2\ell + h + i \le 2d_u + 2d_v - 3 \qquad\text{and}\qquad 5h \le \varphi(D) \le 13 - 6 - 3i - 3(d_u + d_v - 1) + (\ell + h - 1),
+\]
+i.e.\ $4h + 3i + 3(d_u + d_v) \le 9 + \ell$. Multiplying by $2$ and adding $2\ell + h + i \le 2(d_u+d_v) - 3$ yields $9h + 7i + 4(d_u + d_v) \le 15$, impossible since $d_u + d_v \ge 4$!
+\end{proof}
+
+\section{Elimination of Leafy Minimum Counterexamples (Pure Math)}
+
+Suppose $H$ has a leaf $x$. By standard minimal-counterexample analysis (\texttt{Claim4Base.lean}):
+\begin{enumerate}
+\item \textbf{Claim 4.1:} $x$ lies in a unique edge $e = \{x, v_1, v_2\}$ with $\deg_H(v_1) = \deg_H(v_2) = 2$, incident to two further edges $e_1 = \{v_1, a_1, b_1\}$ and $e_2 = \{v_2, a_2, b_2\}$. Set $H_1 = H - \{v_1, v_2\} = H \setminus \{e, e_1, e_2\}$ and $S = \{a_1, b_1, a_2, b_2\}$ ($|S| \in \{3,4\}$).
+\item \textbf{Claim 4.2:} Every vertex of $S$ has degree $\ge 2$ in $H$, so $S \subseteq V(H_1)$, $V(H_1) = V(H) \setminus \{x,v_1,v_2\}$, $c(H_1) = 1$, and $\tau(H) = \tau(H_1) + 2$.
+\item \textbf{Claim 4.3:} No edge of $H_1$ meets $S$ in $\ge 2$ vertices. Consequently, choosing a $3$-element subset $S_0 \subseteq S$ containing $\{a_1, b_1\}$ and at least one of $\{a_2, b_2\}$, the hypergraph $H_3 := H_1 \cup \{S_0\}$ is linear, connected, satisfies $m(H_3) = m(H) - 2$, $n(H_3) = n(H) - 3$, $\tau(H) \le \tau(H_3) + 1$, and $\varphi(H_3) < 0$, so $H_3 \notin \mathcal{K}$.
+\item \textbf{Claim 4.4:} $H_3$ contains no nonempty $3$-regular subhypergraph ($\mathrm{No3Reg}(H_3)$). Indeed, if $Q \subseteq H_3$ were nonempty and $3$-regular, then $S_0 \in Q$; deleting $s_1 \in \{a_1, b_1\} \setminus \{a_2, b_2\}$ from $H_1$ gives $D = H_1 - s_1$ with $\deg_{H_1}(s_1) = 2$, zero heavy components, zero isolated vertices, and $\ell \in \{2,3\}$ light components, all with $\varphi = 0$. The $\ell = 3$ case is ruled out by a $3 \times 3$ Hall's Marriage obstruction on the three pairs $\{a_2, b_2\}$, $f_1 \setminus \{s_1\}$, $f_2 \setminus \{s_1\}$; the $\ell = 2$ case is ruled out by Lemma~1c, Adjacent-Pair Compatibility, and a $2$-leaf fresh-edge contraction contradicting $\mathrm{Good}$.
+\item \textbf{Claim 4.5:} Since $H_3 \notin \mathcal{K}$ is linear and $\mathrm{No3Reg}(H_3)$, $H_3$ contains an $F_7$-copy $R = \mathrm{f7edges}(g) \subseteq H_3$ with $S_0 \in R$. Moreover, $R$ is not closed in $H_3$ (otherwise $H_3 = R$, which forces $H \in \mathcal{E}_{\mathrm{leaf}}$ and $\varphi(H) = 0$, contradicting $\neg\mathrm{Good}(H)$).
+\end{enumerate}
+
+\begin{theorem}[Claim 4.6 --- Pure-Math Closure of the Leafy Case]\label{thm:claim46}
+No minimum counterexample $H \in \mathcal{K}$ has a leaf.
+\end{theorem}
+\begin{proof}
+Let $R = \mathrm{f7edges}(g) \subseteq H_3$ be the $F_7$-copy from Claim~4.5, with hub $r = g(0)$, rays $\{r, g(1), g(2)\}, \{r, g(3), g(4)\}, \{r, g(5), g(6)\}$, and bottom edges $L_3 = \{g(1), g(3), g(5)\}$, $L_4 = \{g(2), g(4), g(6)\}$. Let $D_r = H_3 - r$.
+
+\medskip\noindent\textbf{Step 1: $D_r$ is $F_7$-free (hence $D_r \in \mathcal{K}$).}
+Suppose $R' = \mathrm{f7edges}(g') \subseteq D_r$. Since $H_1$ is $F_7$-free, $S_0 \in R'$, so $r \notin S_0$. Pick $a_1 \in S_0$ and delete $a_1$ from $H_1$, forming $D = H_1 - a_1$. Because $a_1$ lies in a ray $f_R \in R \setminus \{S_0\}$ (containing $r$, hence $f_R \notin R'$) and at least $\deg_{R'}(a_1) - 1$ edges of $R' \setminus \{S_0\}$, we have $\deg_{H_1}(a_1) \ge \deg_{R'}(a_1) \ge 2$. Also $\tau(H) \le \tau(D) + 2$ (adding $\{a_1, v_2\}$ covers $H \setminus D$). Applying the Cut-Vertex Lemma to every light component of $D$ against boundary $B = \{b_1, a_2, b_2\} \cup N_{H_1}(a_1)$ ($|B| \le 3 + 2d$) yields $2\ell + h + i \le 3 + 2d$ and $4h + 3i + 3d \le 4 + \ell$, whence $9h + 7i + 4d \le 11$. Since $d \ge 2$, this forces $d = \deg_{H_1}(a_1) = 2$, $h = i = 0$, and $c(D) = \ell \ge 2$. Thus $\deg_{R'}(a_1) = 2$ (so $a_1$ is not the hub of $R'$ either), and $N_{H_1}(a_1) \subseteq (V(R) \cup V(R')) \setminus \{a_1\}$. Deleting any non-hub vertex from an $F_7$-copy leaves its remaining $3$ edges spanning all $6$ remaining vertices in a single connected component; since $b_1 \in S_0 \setminus \{a_1\}$ lies in both $R$ and $R'$, all of $(V(R) \cup V(R')) \setminus \{a_1\}$ lies in one component $C_0$ of $D$. Since $S_0$ contains at least one of $\{a_2, b_2\}$, at most one vertex of $B$ lies outside $V(C_0)$, so any second light component $C_1 \ne C_0$ of $D$ has $|V(C_1) \cap B| \le 1$, contradicting the Cut-Vertex Lemma!
+
+\medskip\noindent\textbf{Step 2: $\deg_{H_3}(r) = 3$.}
+Set $d_r = \deg_{H_3}(r) \ge 3$ and $B_r = N_{H_3}(r) \cup (S \setminus S_0)$ ($|B_r| \le 2d_r + 1$). Every component $C$ of $D_r$ meets $N_{H_3}(r)$ in $\ge 1$ vertex (since $c(H_3)=1$). If $C$ is light ($\varphi(C) \le 4$): either $S_0 \in C$ (then $r \notin S_0$, so $S_0 \in \{L_3, L_4\} \subseteq N_{H_3}(r)$ gives $|V(C) \cap B_r| \ge 3$), or $S_0 \notin C$ (then $C \subseteq H_1 \subseteq H$ and every edge of $H \setminus C$ meeting $V(C)$ meets it in $B_r$, so the Cut-Vertex Lemma gives $|V(C) \cap B_r| \ge 2$). Together with $\tau(H) \le \tau(H_3) + 1 \le \tau(D_r) + 2$, we obtain
+\[
+2\ell + h + i \le 2d_r + 1 \qquad\text{and}\qquad 4h + 3i + 3d_r \le 7 + \ell,
+\]
+giving $9h + 7i + 4d_r \le 15$, hence $d_r = 3$.
+
+\medskip\noindent\textbf{Step 3: Contradiction via Adjacent-Pair Compatibility.}
+Because $\deg_{H_3}(r) = 3$, the only edges of $H_3$ incident to $r$ are the three rays of $R$, so $N_{H_3}(r) = L_3 \cup L_4$. Both $L_3$ and $L_4$ survive in $D_r$, so every component of $D_r$ equals either the component $C_A$ of $L_3$ or the component $C_B$ of $L_4$. Thus $c(D_r) \le 2$. Since $D_r \in \mathcal{K}$ has $m(D_r) = m(H) - 5 < m(H)$, we have $\varphi(D_r) \ge 0$, while
+\[
+0 \le \varphi(D_r) \le \varphi(H) - 12 - 15 - 1 + c(D_r) + 13\bigl(\tau(H) - \tau(D_r)\bigr) \le c(D_r) - 2 \le 0.
+\]
+Hence $c(D_r) = 2$ ($C_A \ne C_B$), $\varphi(C_A) = \varphi(C_B) = 0$, and $\tau(H_3) = \tau(D_r) + 1 = \tau(C_A) + \tau(C_B) + 1$.
+
+Suppose $|C_B| \ge 2$. Since $C_B \in \mathcal{K}$ has $m(C_B) < m(H)$, $\mathrm{Good}(C_B)$ holds; with $\varphi(C_B) = 0$ and $|C_B| \ge 2$, $C_B$ can have at most one leaf (every multi-edge member of $\mathcal{E}_{\mathrm{leaf}}$ has a unique leaf). Therefore at least two of the three vertices in $L_4 = \{g(2), g(4), g(6)\}$, say $u_B, v_B$, satisfy $\deg_{C_B}(u_B) \ge 2$ and $\deg_{C_B}(v_B) \ge 2$. By the Adjacent-Pair Compatibility Lemma applied to $(C_B, L_4, u_B, v_B)$, there exists a $\tau$-set $T_B$ of $C_B$ containing both $u_B$ and $v_B$. Let $w_A \in L_3$ be the ray-partner of the third vertex $w_B \in L_4 \setminus \{u_B, v_B\}$. Since $\varphi(C_A) = 0 < 5$, Lemma~1a yields a $\tau$-set $T_A$ of $C_A$ containing $w_A$. Then $T_A \cup T_B$ covers $D_r = C_A \cup C_B$ and all three rays of $R$ (two via $u_B, v_B \in T_B$, the third via $w_A \in T_A$), so $\tau(H_3) \le |T_A \cup T_B| \le \tau(C_A) + \tau(C_B) = \tau(D_r)$, contradicting $\tau(H_3) = \tau(D_r) + 1$!
+
+By symmetry, $|C_A| \le 1$ as well. Hence $C_A = \{L_3\}$ and $C_B = \{L_4\}$, forcing $H_3 = R$, which contradicts Claim~4.5.
+\end{proof}
+
+\section{Elimination of Leafless Minimum Counterexamples (Type A)}
+
+Since $H$ has no leaf (Theorem~\ref{thm:claim46}), every vertex of $H$ has degree at least $2$. The Type-A branch (\texttt{TypeA.lean} and \texttt{TypeIIITable.lean}) eliminates leafless minimum counterexamples via the following six-stage structural argument:
+\begin{enumerate}
+\item \textbf{Local deletion and identification lemmas (Lemmas 3, 4a, 4b):} Super-Lemma~3 rules out light bridges; Lemma~4a rules out two adjacent degree-$2$ vertices that share no further constraint via fresh-edge gluing (preserving $\mathrm{No3Reg}$); Lemma~4b rules out degree-$3$ vertex configurations via edge insertion at a vertex of degree $< 3$ (preserving $\mathrm{No3Reg}$).
+\item \textbf{Maximum degree $\le 3$ (Lemma 5):} A self-contained $2$-to-$2$ matching theorem yields the component-counting inequalities for deleting any vertex $x \in V(H)$, ruling out critical vertices and proving $\deg_H(x) \le 3$ for every $x \in V(H)$. Thus every vertex of $H$ has degree $2$ or $3$.
+\item \textbf{Elimination of Type-III $(10,7,1,4)$ components:} When deleting a degree-$3$ vertex $u$ adjacent to a degree-$2$ vertex leaves a connected $(10,7,1,4)$ component $C$ with a unique leaf (degree sequence $(3,3,2^7,1)$), the two degree-$3$ vertices $d_0, d_1$ must be adjacent and the two remaining edges $e_5, e_6$ disjoint (otherwise $\tau(C) \le 3$). The $816$ resulting linear $7$-edge hypergraphs on $\{0,\dots,9\}$ split into $720$ with explicit $3$-transversals and $96$ lying in the $48$-element base-automorphism orbits of $4$ canonical representatives; for each representative, every one of the $420$ triples of pairwise-disjoint pairs in $\{2,\dots,9\}$ is simultaneously hit by one of $12$--$14$ explicit $4$-transversals (\texttt{TypeIIITable.lean}, checked by pure-kernel \texttt{decide}, and independently verified by \texttt{verify\_typeIII.py}).
+\item \textbf{Type-II characterization (Lemma 6):} With Type-III components eliminated and the $2$-terminal case closed directly by Lemma~4a and $\neg\mathrm{HasLeaf}(H)$, every degree-$3$ vertex adjacent to a degree-$2$ vertex must have a rigid Type-II neighborhood.
+\item \textbf{Elimination of Type-II neighborhoods (Lemma 8):} Gadget deletion and vertex identification (both preserving $\mathrm{No3Reg}$ via fresh vertices and vertices of degree $< 3$) together with degree-$2$ neighbor propagation rule out every Type-II vertex in a leafless minimum counterexample.
+\item \textbf{Gallai--$\mathrm{No3Reg}$ walk endgame (Lemma 9):} By a self-contained proof of Gallai's lemma on odd-cycle-free / $2$-regular structure, $H$ cannot be $2$-regular and therefore contains a degree-$3$ vertex $v_0$. Because $H \in \mathcal{K}$ satisfies $\mathrm{No3Reg}(H)$, $H$ cannot be $3$-regular either and therefore contains a degree-$2$ vertex $w_0$. Walking along a path from $v_0$ to $w_0$ in the connected adjacency graph of $H$ produces an adjacent pair $(v,y)$ with $\deg_H(v) = 3$ and $\deg_H(y) = 2$, contradicting Lemmas~6 and~8.
+\end{enumerate}
+
+\section{Formal Verification in Lean 4}
+
+The entire proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:757} is formalized in Lean~4 (\texttt{v4.37.0-rc2} with Mathlib) against the verbatim \texttt{google-deepmind/formal-conjectures} statement of Erd\H{o}s Problem~\#757:
+\begin{itemize}
+\item \texttt{Challenge.lean}: Verbatim definitions \texttt{IsSidon}, \texttt{IsAdmissible}, and theorem signature \texttt{Erdos757SevenThirteenths.seven\_thirteenths\_le\_sSup}.
+\item \texttt{E757SevenThirteenths/Basic.lean}: Hypergraph definitions, $\mathrm{InK}$, $\varphi$, Lemmas 1a--1c, Lemma 2, Super-Lemma 3, Cut-Vertex Lemma, and Adjacent-Pair Compatibility Lemma.
+\item \texttt{E757SevenThirteenths/Bridge.lean}: Reduction from $(4,5)$-sets to $\mathcal{K}$, including Lemma~\ref{lem:no3reg} (\texttt{apEdges\_no3Reg}) and \texttt{seven\_thirteenths\_le\_sSup\_of\_main}.
+\item \texttt{E757SevenThirteenths/Claim4Base.lean}: Claims 4.1--4.5 (including pure-math $\mathrm{No3Reg}(H_3)$).
+\item \texttt{E757SevenThirteenths/Claim46.lean}: Pure-math proof of Claim~4.6 and \texttt{no\_leaf}.
+\item \texttt{E757SevenThirteenths/TypeIIITable.lean}: Pure-kernel \texttt{decide} verification of the $816$ Type-III configurations and $4 \times 420$ transversal covers.
+\item \texttt{E757SevenThirteenths/TypeA.lean}: Elimination of leafless minimum counterexamples (\texttt{typeA\_impossible}).
+\item \texttt{Solution.lean}: Assembly of \texttt{no\_minCounter}, \texttt{main\_theorem}, and \texttt{Erdos757SevenThirteenths.seven\_thirteenths\_le\_sSup}.
+\end{itemize}
+Running \texttt{\#print axioms Erdos757SevenThirteenths.seven\_thirteenths\_le\_sSup} confirms that the theorem depends solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} (zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms).
+
+\begin{thebibliography}{9}
+\bibitem{GL95} A.~Gy\'arf\'as and J.~Lehel, \emph{Linear sets with five distinct differences among any four elements}, J.\ Combin.\ Theory Ser.\ B \textbf{64} (1995), 108--118.
+\bibitem{MT26} J.~Ma and Q.~Tang, \emph{Largest Sidon subsets in weak Sidon sets}, arXiv:2602.23282 (2026).
+\bibitem{OPL26} C.~Gilson, \emph{Lean 4 proofs for Erd\H{o}s problem \#757}, 2026, PALOMAR-2026-11-30-000017.
+\bibitem{Ou2026} A.~Ouahchi, \emph{Sidon subsets of $(4,5)$-sets: the constant is at least $8/15$}, preprint, Dec.\ 2026, PALOMAR-2026-12-05-000021.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,76 @@
+{
+  "cap_usd": 0.5,
+  "stop_usd": 0.45,
+  "total_vcpu_s": 21920.88907814026,
+  "total_gib_s": 20565.204593658447,
+  "total_usd": 0.332406497029686,
+  "runs": [
+    {
+      "name": "probe_modal",
+      "vcpu_s": 2.0,
+      "gib_s": 2.0,
+      "usd": 3e-05
+    },
+    {
+      "name": "step1_build_d3",
+      "vcpu_s": 419.14,
+      "gib_s": 419.14,
+      "usd": 0.00641
+    },
+    {
+      "name": "step2a_d4_F4760",
+      "vcpu_s": 509.71,
+      "gib_s": 509.71,
+      "usd": 0.0078
+    },
+    {
+      "name": "step2a_d4_F4752",
+      "vcpu_s": 1187.02,
+      "gib_s": 1187.02,
+      "usd": 0.01816
+    },
+    {
+      "name": "step2b_h5ls_bench_timeout300",
+      "vcpu_s": 4800.0,
+      "gib_s": 4800.0,
+      "usd": 0.07344
+    },
+    {
+      "name": "step3a_bench",
+      "vcpu_s": 1099.41,
+      "gib_s": 1374.27,
+      "usd": 0.01743
+    },
+    {
+      "name": "step3b_bench_v2_timeout150",
+      "vcpu_s": 1200.0,
+      "gib_s": 1500.0,
+      "usd": 0.01902
+    },
+    {
+      "name": "step4_prove_4756_13440_8shards",
+      "vcpu_s": 10212.88,
+      "gib_s": 7659.66,
+      "usd": 0.15064,
+      "wall_s": 123.72
+    },
+    {
+      "name": "step5_crosscheck_8k_plain_timeout180",
+      "vcpu_s": 1440.0,
+      "gib_s": 1800.0,
+      "usd": 0.02282
+    },
+    {
+      "name": "step5_crosscheck_500_plain_timeout45",
+      "vcpu_s": 560.0,
+      "gib_s": 700.0,
+      "usd": 0.00888
+    },
+    {
+      "name": "step5_audit_crosscheck",
+      "vcpu_s": 490.73,
+      "gib_s": 613.41,
+      "usd": 0.00778
+    }
+  ]
+}
