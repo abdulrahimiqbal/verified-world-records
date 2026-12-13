@@ -1,0 +1,42 @@
+# Full End-to-End Lean 4 + Mathlib Build & Axiom Verification Transcript
+# Toolchain: Lean (version 4.32.1, x86_64-unknown-linux-gnu, commit f054605aea4b840552cca2e725580bffd1e1b704, Release)
+# Mathlib: leanprover-community/mathlib4 @ v4.32.1
+# Static audit (sorry|admit|axiom|native_decide|unsafe|implemented_by|partial|skipKernelTC|trustCompiler): 0 matches
+
+$ lean --version
+Lean (version 4.32.1, x86_64-unknown-linux-gnu, commit f054605aea4b840552cca2e725580bffd1e1b704, Release)
+[exit=0, elapsed=0.07s]
+
+$ lake env lean -DwarningAsError=false -o .lake/build/lib/lean/Erdos338/Defs.olean Erdos338/Defs.lean
+[exit=0, elapsed=6.13s]
+
+$ lake env lean -DwarningAsError=false -o .lake/build/lib/lean/Erdos338/SupportPeeling.olean Erdos338/SupportPeeling.lean
+[exit=0, elapsed=5.26s]
+
+$ lake env lean -DwarningAsError=false -o .lake/build/lib/lean/Erdos338/FiniteKneser.olean Erdos338/FiniteKneser.lean
+[exit=0, elapsed=8.86s]
+
+$ lake env lean -DwarningAsError=false -o .lake/build/lib/lean/Erdos338/UniformLocal.olean Erdos338/UniformLocal.lean
+[exit=0, elapsed=10.76s]
+
+$ lake env lean -DwarningAsError=false -o .lake/build/lib/lean/Erdos338/MainCore.olean Erdos338/MainCore.lean
+[exit=0, elapsed=10.89s]
+
+$ lake env lean -DwarningAsError=false -o .lake/build/lib/lean/Erdos338/InfiniteKneser.olean Erdos338/InfiniteKneser.lean
+[exit=0, elapsed=22.19s]
+
+$ lake env lean -DwarningAsError=false -o .lake/build/lib/lean/Erdos338/Records.olean Erdos338/Records.lean
+[exit=0, elapsed=8.03s]
+
+$ lake env lean -DwarningAsError=false -o .lake/build/lib/lean/Erdos338/Main.olean Erdos338/Main.lean
+[exit=0, elapsed=3.42s]
+
+$ lake env lean CheckAxiomsAll.lean
+'Erdos338.erdos_338.variants.bounded_by_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos338.hhp_2007_conjecture_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos338.card_ordSumset_Icc_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos338.uniform_finite_group_completeness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos338.kneser_infinite_ap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos338.record_f3_ge_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos338.record_f4_ge_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+[exit=0, elapsed=3.52s]

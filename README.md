@@ -6,6 +6,14 @@ Every bundle under [`examples/`](examples/) is self-contained and preserves its 
 
 ---
 
+## 0. Resolved Open Erdős Problems (End-to-End Lean 4 + Mathlib)
+
+| Problem | Theorem Resolved | Verified Result | Verification Stack | Bundle |
+| :--- | :--- | :--- | :--- | :--- |
+| **Erdős #338** ([`erdosproblems.com/338`](https://www.erdosproblems.com/338)) | `erdos_338.variants.bounded_by_order` + HHP (2007) Conjecture 1 | **PROVED FOR ALL $h \in \mathbb{N}$:** $\exists f : \mathbb{N} \to \mathbb{N}$ bounding $\operatorname{ord}_R(A) \le f(h)$ whenever $\operatorname{ord}(A) \le h$ and $\operatorname{ord}_R(A) < \infty$; plus $k(h) < \infty$ ($\forall h \ge 2$), quantitative Erdős #339 ($\underline{d}(R_h(A)) \ge 2^{-h}$), and lower-bound records $f(3) \ge 7$, $f(4) \ge 16$ | **Lean 4.32.1 + Mathlib v4.32.1** (`7,175` lines across 8 modules incl. self-contained Finite & Infinite Kneser 1953, `0` `sorry`, standard axioms only) + `paper.tex` + `verify_all.py` | [`examples/erdos_338_solved`](examples/erdos_338_solved) |
+
+---
+
 ## 1. Merged `teorth/optimizationproblems` Records (15 PRs)
 
 | Constant | Problem | Verified Bound | Merged PR | Verification Stack | Bundle |

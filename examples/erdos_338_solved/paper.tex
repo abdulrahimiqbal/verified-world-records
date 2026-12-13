@@ -1,0 +1,162 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ld}{\underline{d}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\ordR}{\operatorname{ord}_R}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Stab}{\operatorname{Stab}}
+
+\title{Uniform Bounds on the Restricted Order of Asymptotic Additive Bases}
+\author{Rahim Iqbal}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that the restricted order of an asymptotic additive basis $A \subseteq \N$ of order $h$, whenever it exists, is bounded by an explicit function $f(h)$ depending solely on $h$. This settles a question of Erd\H{o}s and Graham (1980; Erd\H{o}s Problem \#338, \texttt{bounded\_by\_order}) for all orders $h \ge 1$. Our proof introduces two self-contained ingredients that remove both basis-dependent steps in the recent local-to-global framework of Chen, Yang, and Zhao (\texttt{arXiv:2611.33191}): (1) a six-line elementary \emph{Support-Peeling Inequality} $|S_h(A)\cap[0,N]| \le 2^h |R_h(A)\cap[0,N]|$, yielding the uniform lower density bound $\ld(R_h(A)) \ge 2^{-h}$ (and a quantitative proof of Erd\H{o}s Problem \#339 for $R_h(A)$); and (2) a \emph{Uniform Finite-Group Completeness Lemma} establishing a modulus- and basis-independent bound $H(h)$ directly in $\Z/M\Z$ via Kneser's addition theorem. As an immediate corollary, we resolve Conjecture~1 of Hegyv\'ari, Hennecart, and Plagne (\emph{Combin.\ Probab.\ Comput.}\ 2007), showing $k(h) < \infty$ for all $h \ge 2$. We also exhibit explicit deletion-robust bases establishing new lower bounds $f(3) \ge 7$ and $f(4) \ge 16$. All theorems, including self-contained proofs of both finite Kneser and Kneser's 1953 infinite addition theorem in $\N$, have been formally verified end-to-end in Lean~4 + Mathlib (7,175 lines, zero \texttt{sorry}, standard axioms only).
+\end{abstract}
+
+\section{Introduction}
+
+For a subset $A \subseteq \N = \{0,1,2,\dots\}$ and $r \in \N$, define the ordinary and restricted $r$-fold sumsets
+\[
+  S_r(A) := \left\{\sum_{x \in T} x : T \text{ finite multiset in } A,\; |T| \le r\right\},
+  \qquad
+  R_r(A) := \left\{\sum_{x \in F} x : F \subseteq A \text{ finite},\; |F| \le r\right\}.
+\]
+We say that $A$ is an asymptotic basis of order at most $h$ if $S_h(A)$ contains all sufficiently large integers, and has restricted order at most $t$ if $R_t(A)$ contains all sufficiently large integers. Let $\ord(A)$ and $\ordR(A)$ denote the least such $h$ and $t$ (or $\infty$ if none exists).
+
+Kelly~\cite{Kelly1957} showed that $\ord(A) \le 2$ implies $\ordR(A) \le 4$, and Hennecart~\cite{Hennecart2005} constructed an asymptotic basis of order $2$ with restricted order $4$, establishing the exact universal bound $f(2) = 4$. For $h \ge 3$, Bateman observed that $A = \{1\} \cup h\N$ has $\ord(A) = h$ and $\ordR(A) = \infty$. Erd\H{o}s and Graham~\cite{EG1980} asked whether the restricted order, when finite, is bounded purely as a function of the ordinary order $h$, and whether remaining a basis after arbitrary finite deletions implies finite restricted order. Hegyv\'ari, Hennecart, and Plagne proved qualitatively that $\ld(R_h(A)) > 0$~\cite{HHP2003}, established $f(h) \ge 2^{h-2} + h - 1$ for $h \ge 3$~\cite{HHP2007}, and conjectured that for every $h \ge 2$ there exists $k(h) < \infty$ such that the exact $k(h)$-fold restricted sumset $k(h) \times A$ of every asymptotic basis $A$ of order $h$ has bounded gaps~\cite[Conjecture~1]{HHP2007}.
+
+Recently, Chen, Yang, and Zhao~\cite{CYZ2026} proved a local-to-global principle characterizing when $\ordR(A) < \infty$ and settled the finite-deletion questions of Erd\H{o}s and Graham. Their bound $\ordR(A) \le K + H$ depended on $A$ because they invoked~\cite{HHP2003} qualitatively without an $h$-uniform density bound, and obtained uniform local completeness via a non-effective compactness argument in $\widehat{\Z}$.
+
+\begin{theorem}[Uniform Bound for Erd\H{o}s Problem \#338]\label{thm:main}
+There exists an explicit function $f : \N \to \N$ such that for every $h \in \N$ and every $A \subseteq \N$ with $\ord(A) \le h$ and $\ordR(A) < \infty$, one has $\ordR(A) \le f(h)$.
+\end{theorem}
+
+\begin{theorem}[Resolution of HHP 2007 Conjecture~1]\label{thm:hhp}
+For every $h \ge 2$, there exists an explicit integer $K_0(h) \ge 1$ such that for every asymptotic basis $A \subseteq \N$ of order at most $h$, the exact $K_0(h)$-fold restricted sumset
+\[
+  K_0(h) \times A := \left\{\sum_{x \in S} x : S \subseteq A,\; |S| = K_0(h)\right\}
+\]
+has bounded gaps. In particular, $k(h) \le K_0(h) < \infty$ for all $h \ge 2$.
+\end{theorem}
+
+\begin{theorem}[Improved Explicit Lower Bounds]\label{thm:records}
+Any universal bound $f$ in Theorem~\ref{thm:main} satisfies $f(3) \ge 7$ and $f(4) \ge 16$, witnessed by the deletion-robust eventually periodic bases
+\begin{align*}
+  A_3 &:= \{3, 10\} \cup \{12q : q \ge 1\} \cup \{12q + 1 : q \ge 1\} && (\ord(A_3) = 3,\; \ordR(A_3) = 7),\\
+  A_4 &:= \{3, 10, 28\} \cup \{30q : q \ge 1\} \cup \{30q + 1 : q \ge 1\} && (\ord(A_4) = 4,\; \ordR(A_4) = 16).
+\end{align*}
+\end{theorem}
+
+\section{The Support-Peeling Inequality}
+
+\begin{lemma}[Support-Peeling Inequality]\label{lem:peeling}
+For every $A \subseteq \N$ and all $h, N \in \N$,
+\[
+  |S_h(A) \cap [0, N]| \;\le\; \sum_{r = 0}^h \binom{h}{r} |R_r(A) \cap [0, N]| \;\le\; 2^h |R_h(A) \cap [0, N]|.
+\]
+\end{lemma}
+
+\begin{proof}
+For each $r \in \{0, \dots, h\}$ and each $s \in R_r(A) \cap [0, N]$, fix a finite subset $F_{r, s} \subseteq A$ with $|F_{r, s}| \le r$ and $\sum_{y \in F_{r, s}} y = s$. Given $n \in S_h(A) \cap [0, N]$, pick a multiset $T$ in $A$ with $|T| \le h$ and $\sum T = n$. Initialize $A_0 := \supp(T)$, $r_0 := |A_0|$, $s_0 := \sum A_0$, and $U_0 := T - A_0$. Whenever there exists $x \in U_k \setminus F_{r_k, s_k}$, set $r_{k+1} := r_k + 1$, $s_{k+1} := s_k + x$, and $U_{k+1} := U_k - \{x\}$. Inductively, $r_k + |U_k| \le h$, $F_{r_k, s_k} \cup \{x\} \subseteq A$ witnesses $s_{k+1} \in R_{r_{k+1}}(A)$, and $0 \le s_{k+1} \le n \le N$ because $A \subseteq \N$.
+
+Since $|U_k|$ strictly decreases at each step, the procedure terminates at a triple $(r, s, U)$ with $0 \le r \le h$, $s \in R_r(A) \cap [0, N]$, $|U| \le h - r$, $\supp(U) \subseteq F_{r, s}$, and $n = s + \sum U$. For fixed $(r, s)$ with $d := |F_{r, s}| \le r$, there are at most $\sum_{j=0}^{h-r} \binom{d+j-1}{j} = \binom{d+h-r}{h-r} \le \binom{h}{r}$ multisets $U$ supported in $F_{r, s}$ of size $\le h - r$ (and $1 \le \binom{h}{r}$ when $d = 0$). Summing over $r$ and $s$ completes the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:density}
+Every asymptotic basis $A \subseteq \N$ of order at most $h \ge 1$ satisfies $\ld(R_h(A)) \ge 2^{-h}$.
+\end{corollary}
+
+\section{Uniform Finite-Group Completeness}
+
+Fix $M \ge 1$ and $G := \Z/M\Z$. Let $S \subseteq G$ be nonempty and let $\mathcal{E}$ be a finite token set with $\operatorname{val} : \mathcal{E} \to G$ whose image $E_0 := \operatorname{val}(\mathcal{E})$ is disjoint from $S$. Put
+\[
+  \mathcal{R}_r(S, \mathcal{E}) := \left\{\sum_{i=1}^a s_i + \sum_{\tau \in U} \operatorname{val}(\tau) : a \ge 0,\; s_i \in S,\; U \subseteq \mathcal{E},\; a + |U| \le r\right\},
+  \quad
+  \Sigma(\mathcal{E}) := \left\{\sum_{\tau \in U} \operatorname{val}(\tau) : U \subseteq \mathcal{E}\right\}.
+\]
+
+\begin{lemma}\label{lem:grp-density}
+If $h \ge 1$ and $\bigcup_{j=0}^{h-1}(S + j(S \cup E_0)) = G$, then $2^h |\mathcal{R}_h(S, \mathcal{E})| \ge M$.
+\end{lemma}
+
+\begin{proof}
+Lift $\mathcal{E}$ injectively to $\widetilde{E} \subseteq \Z_{>0}$ preserving residues modulo $M$, set $B := \max(\{0\} \cup \widetilde{E}) + 1$, and define $A := \widetilde{E} \cup \{n \ge B : n \bmod M \in S\}$. Every $n \ge B + h(B + M)$ lies in $S_h(A)$, while $R_h(A) \bmod M \subseteq \mathcal{R}_h(S, \mathcal{E})$. Corollary~\ref{cor:density} gives $2^{-h} \le \ld(R_h(A)) \le |\mathcal{R}_h(S, \mathcal{E})|/M$.
+\end{proof}
+
+\begin{lemma}\label{lem:grp-pairs}
+For $r, Q \ge 1$, let $D_{r, Q} \subseteq G$ be the set of elements admitting $Q$ representations $(a_k, \vec{s}_k, G_k)$ of length $a_k + |G_k| \le 2r$ whose token sets $G_1, \dots, G_Q \subseteq \mathcal{E}$ are pairwise disjoint. With $m := |\mathcal{R}_r(S, \mathcal{E})|$ and $e := |\mathcal{R}_{r-1}(S, \mathcal{E})|$, one has $0 \in D_{r, Q}$ and $m^2 \le M |D_{r, Q}| + r(4Q - 3)e M$.
+\end{lemma}
+
+\begin{proof}
+Fix a representation $(a_x, \vec{s}_x, F_x)$ for each $x \in \mathcal{X} := \mathcal{R}_r(S, \mathcal{E})$. For each $\tau \in \mathcal{E}$, $y \mapsto y - \operatorname{val}(\tau)$ injects $\{y \in \mathcal{X} : \tau \in F_y\}$ into $\mathcal{R}_{r-1}(S, \mathcal{E})$, giving $|\{y \in \mathcal{X} : \tau \in F_y\}| \le e$ and hence $|\mathcal{P}| \ge m^2 - rme$ for $\mathcal{P} := \{(x, y) \in \mathcal{X}^2 : F_x \cap F_y = \emptyset\}$. For $n \notin D_{r, Q}$, every $(x, y) \in \mathcal{P}$ with $x + y = n$ has $F_x \cup F_y \ne \emptyset$, and any maximal pairwise-disjoint collection $\mathcal{M}$ of such pairs has $|\mathcal{M}| \le Q - 1$, covering at most $2r(Q - 1)$ tokens and giving $p_n \le 4r(Q - 1)e$. Summing $p_n$ over $G$ with $p_n \le m \le M$ on $D_{r, Q}$ yields the bound.
+\end{proof}
+
+\begin{lemma}[Uniform Finite-Group Completeness]\label{lem:uniform-local}
+For every $h \ge 1$, define downwards for $r = h, h-1, \dots, 1$:
+\[
+  D_h := 2^h, \quad s_r := 4 D_r^2, \quad Q_r := (s_r - 2) + 2r(s_r - 1) + 1, \quad D_{r-1} := 2r(4Q_r - 3)D_r^2,
+\]
+and set $H(h) := \max\bigl(\max_{1 \le r \le h}((2r + 1)s_r - 2),\; 2(4Q_1 - 3)D_1^2\bigr)$. Whenever $\bigcup_{j=0}^{h-1}(S + j(S \cup E_0)) = G$ and $\langle S \rangle + \Sigma(\mathcal{E}) = G$, we have $\mathcal{R}_{H(h)}(S, \mathcal{E}) = G$.
+\end{lemma}
+
+\begin{proof}
+Because $S \ne \emptyset$ in finite $G$, the subsemigroup $\{0\} \cup S \cup 2S \cup \dots$ equals $\langle S \rangle$. For any subgroup $H \le G$ of index $g = [G : H]$, pigeonhole on partial sums in $G/H$ shows every coset has a representation $(a_0, \vec{s}_0, U_0)$ of length $a_0 + |U_0| \le g - 1$.
+
+By Lemma~\ref{lem:grp-density}, $D_h |\mathcal{R}_h(S, \mathcal{E})| \ge M$. Choose the least $r \in \{1, \dots, h\}$ with $D_r |\mathcal{R}_r(S, \mathcal{E})| \ge M$. If $r = 1$ and $M < 2(4Q_1 - 3)D_1^2$, minimal coset representation for $H = \{0\}$ already gives length $\le M - 1 < H(h)$. Otherwise, Lemma~\ref{lem:grp-pairs} yields $2 D_r^2 |D_{r, Q_r}| \ge M$, so $s_r |D_{r, Q_r}| \ge 2M$. Letting $H := \Stab(s_r D_{r, Q_r}) \le G$, the $s_r$-fold Kneser addition theorem gives $M \ge |s_r D| \ge s_r |D + H| - (s_r - 1)|H| \ge 2M - (s_r - 1)|H|$, so $[G : H] \le s_r - 1$ and $H \subseteq s_r D_{r, Q_r}$. Given $x \in G$, pick a minimal coset representative $e_0 \in x + H$ of length $\le s_r - 2$, write $x - e_0 = d_1 + \dots + d_{s_r}$ ($d_i \in D_{r, Q_r}$), and choose representations of $d_1, \dots, d_{s_r}$ greedily: at step $i$, at most $(s_r - 2) + 2r(s_r - 1) = Q_r - 1 < Q_r$ tokens are forbidden, ensuring a pairwise-disjoint selection of total length $\le (2r + 1)s_r - 2 \le H(h)$.
+\end{proof}
+
+\section{Proofs of Theorems~\ref{thm:main}, \ref{thm:hhp}, and \ref{thm:records}}
+
+\begin{lemma}[Uniform AP Avoiding Finite Sets; cf.\ {\cite[Lemma~4]{CYZ2026}}]\label{lem:ap}
+For $h \ge 1$ and $b \ge 0$, define downwards for $r = h, \dots, 1$:
+\[
+  D_h := 2^{h+1}, \quad L_r := 16 D_r^2, \quad Q_r := b + \sum_{j=r+1}^h 2j L_j + 2r(L_r - 1) + 1, \quad D_{r-1} := 64 r Q_r D_r^2,
+\]
+and set $K(h, b) := \sum_{r=1}^h 2r L_r$. If $A \subseteq \N \setminus \{0\}$ satisfies $\ord(A) \le h$, then there exist $g, N_0 \ge 1$ and $0 \le a < g$ such that $[N_0, \infty) \cap (a + g\Z) \subseteq R_{K(h, b)}(A \setminus F)$ for every finite $F \subseteq A$ with $|F| \le b$.
+\end{lemma}
+
+\begin{proof}
+By Corollary~\ref{cor:density}, $D_h |R_h(A) \cap [1, N]| \ge N$ for all sufficiently large $N$. Letting $D_r := D_{r, Q_r} \subseteq \Z_{>0}$ be the set of integers admitting $Q_r$ pairwise disjoint representations in $A$ of size $\le 2r$, and $C_r := D_r \cup \{0\}$, the minimal index $r \in \{1, \dots, h\}$ with $D_r |R_r(A) \cap [1, N]| \ge N$ satisfies $4 D_r^2 |D_r \cap [1, 2N]| \ge 3N$ by disjoint-pair counting, whence $L_r |C_r \cap [0, 2N]| \ge 12 N$. Letting $I := \{r : C_r \text{ is infinite}\}$, we obtain $\sum_{r \in I} L_r |C_r \cap [0, X]| \ge 3 X$ for all sufficiently large $X$. By Kneser's addition theorem for infinite subsets of $\N$~\cite{Kneser1953}, $\sum_{r \in I} L_r C_r$ contains an infinite arithmetic progression $[N_0, \infty) \cap (a + g\Z)$. Selecting disjoint representations of size $\le 2r$ in decreasing order of $r \in I$ ensures the forbidden set at step $(r, \ell)$ has size $\le Q_r - 1 < Q_r$, avoiding $F$ and all prior choices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Set $f(0) := 0$, $f(1) := 1$, and $f(h) := K(h, H(h)) + H(h)$ for $h \ge 2$. The cases $h \in \{0, 1\}$ are immediate. For $h \ge 2$, replace $A$ by $A' := A \setminus \{0\}$ and apply Lemma~\ref{lem:ap} with $b = H(h)$ to obtain $[N_0, \infty) \cap (a + g\Z) \subseteq R_{K(h, H(h))}(A' \setminus F)$ for all $|F| \le H(h)$. Reducing $A'$ modulo $g$ into infinite residue classes $S$ and finite exceptions $\mathcal{E}$ satisfies both hypotheses of Lemma~\ref{lem:uniform-local}, giving sets $E_v \subseteq A'$ of size $\le H(h)$ with $e_v := \sum E_v \equiv v - a \pmod g$ for every $v \in \Z/g\Z$. For every $n \ge N_0 + \max_v e_v$ with $v = n \bmod g$, we have $n - e_v \in R_{K(h, H(h))}(A' \setminus E_v)$, so $n \in R_{f(h)}(A') \subseteq R_{f(h)}(A)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hhp}]
+Apply Lemma~\ref{lem:ap} to $A' := A \setminus \{0\}$ with $b = 0$ and $F = \emptyset$, setting $K_0(h) := K(h, 0)$. Fix a subset $C_{\mathrm{pad}} \subseteq A'$ of size $2 K_0(h)$ and put $C := \sum C_{\mathrm{pad}}$. Any $q \in [N_0, \infty) \cap (a + g\Z)$ has $q = \sum U$ with $|U| \le K_0(h)$, and padding $U$ by $K_0(h) - |U|$ elements from $C_{\mathrm{pad}} \setminus U$ yields an element of $K_0(h) \times A$ in $[q, q + C]$, so gaps above $N_0$ are bounded by $g + C$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:records}]
+For $A_3$, the residues modulo $12$ satisfy $\{0, 1\} + 2\{0, 1, 3, 10\} = \Z/12\Z$ (giving $\ord(A_3) \le 3$) while $5 \notin \{0, 1\} + \{0, 1, 3, 10\}$ (giving $\ord(A_3) = 3$). Subset sums of $\{3, 10\}$ are $\{0, 3, 10, 1\} \pmod{12}$; reaching $9 \pmod{12}$ requires $3 + 6 \cdot 1$ (7 distinct summands), and every residue is reached in $\le 7$ distinct summands, giving $\ordR(A_3) = 7$. Similarly, for $A_4$ modulo $30$, every residue is covered in $\le 4$ ordinary summands (and $12$ requires $4$), while subset sums of $\{3, 10, 28\}$ are $\{0, 3, 10, 28, 13, 1, 8, 11\} \pmod{30}$; reaching $27 \pmod{30}$ requires $3 + 10 + 14 \cdot 1$ (16 distinct summands), giving $\ord(A_4) = 4$ and $\ordR(A_4) = 16$.
+\end{proof}
+
+\section{Formal Verification}
+All results above—including self-contained formalizations of finite Kneser's theorem (via DeVos's proof~\cite{DeVos2013}) and Kneser's 1953 infinite addition theorem in $\N$~\cite{Kneser1953}—are machine-checked in Lean~4.32.1 + Mathlib~v4.32.1 across eight modules totaling 7,175 lines, with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{thebibliography}{9}
+\bibitem{CYZ2026} S.-Q. Chen, Q.-H. Yang, and L. Zhao, \emph{On a problem of Erd\H{o}s and Graham related to restricted order}, arXiv:2611.33191 (Nov 2026).
+\bibitem{DeVos2013} M. DeVos, \emph{A short proof of Kneser's addition theorem for abelian groups}, arXiv:1303.3539 (2013).
+\bibitem{EG1980} P. Erd\H{o}s and R. L. Graham, \emph{On bases with an exact order}, Acta Arith.\ \textbf{37} (1980), 201--207.
+\bibitem{HHP2003} N. Hegyv\'ari, F. Hennecart, and A. Plagne, \emph{A proof of two Erd\H{o}s' conjectures on restricted addition and further results}, J.\ Reine Angew.\ Math.\ \textbf{560} (2003), 199--220.
+\bibitem{HHP2007} N. Hegyv\'ari, F. Hennecart, and A. Plagne, \emph{Answer to a question by Burr and Erd\H{o}s on restricted addition, and related results}, Combin.\ Probab.\ Comput.\ \textbf{16} (2007), 747--756.
+\bibitem{Hennecart2005} F. Hennecart, \emph{On the restricted order of asymptotic bases of order two}, Ramanujan J.\ \textbf{9} (2005), 123--130.
+\bibitem{Kelly1957} J. B. Kelly, \emph{Restricted bases}, Amer.\ J.\ Math.\ \textbf{79} (1957), 258--264.
+\bibitem{Kneser1953} M. Kneser, \emph{Absch\"atzung der asymptotischen Dichte von Summenmengen}, Math.\ Z.\ \textbf{58} (1953), 459--484.
+\end{thebibliography}
+
+\end{document}
