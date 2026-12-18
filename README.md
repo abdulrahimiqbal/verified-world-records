@@ -10,14 +10,21 @@ Every bundle under [`examples/`](examples/) is self-contained and preserves its 
 
 | Problem | Theorem Resolved | Verified Result | Verification Stack | Bundle |
 | :--- | :--- | :--- | :--- | :--- |
-| **Erdős #338** ([`erdosproblems.com/338`](https://www.erdosproblems.com/338)) | `erdos_338.variants.bounded_by_order` + HHP (2007) Conjecture 1 | **PROVED FOR ALL $h \in \mathbb{N}$:** $\exists f : \mathbb{N} \to \mathbb{N}$ bounding $\operatorname{ord}_R(A) \le f(h)$ whenever $\operatorname{ord}(A) \le h$ and $\operatorname{ord}_R(A) < \infty$; plus $k(h) < \infty$ ($\forall h \ge 2$), quantitative Erdős #339 ($\underline{d}(R_h(A)) \ge 2^{-h}$), and lower-bound records $f(3) \ge 7$, $f(4) \ge 16$ | **Lean 4.32.1 + Mathlib v4.32.1** (`7,175` lines across 8 modules incl. self-contained Finite & Infinite Kneser 1953, `0` `sorry`, standard axioms only) + `paper.tex` + `verify_all.py` | [`examples/erdos_338_solved`](examples/erdos_338_solved) |
+| **Erdős #338** ([`erdosproblems.com/338`](https://www.erdosproblems.com/338), [`formal-conjectures#10456`](https://github.com/google-deepmind/formal-conjectures/pull/10456)) | `erdos_338.variants.bounded_by_order` + HHP (2007) Conjecture 1 | **PROVED FOR ALL $h \in \mathbb{N}$:** $\exists f : \mathbb{N} \to \mathbb{N}$ bounding $\operatorname{ord}_R(A) \le f(h)$ whenever $\operatorname{ord}(A) \le h$ and $\operatorname{ord}_R(A) < \infty$; plus $k(h) < \infty$ ($\forall h \ge 2$), quantitative Erdős #339 ($\underline{d}(R_h(A)) \ge 2^{-h}$), and lower-bound records $f(3) \ge 7$, $f(4) \ge 16$ | **Lean 4.32.1 + Mathlib v4.32.1** (`7,175` lines across 8 modules incl. self-contained Finite & Infinite Kneser 1953, `0` `sorry`, standard axioms only) + `paper.tex` + `verify_all.py` | [`examples/erdos_338_solved`](examples/erdos_338_solved) |
 
 ---
 
-## 1. Merged `teorth/optimizationproblems` Records (15 PRs)
+## 1. Merged `teorth/optimizationproblems` Bounds (20 PRs across 18 Constants)
+
+*Note: Catalog entries in [`teorth/optimizationproblems`](https://github.com/teorth/optimizationproblems) carry `*` pending independent third-party peer review. Several bundles below have independent clean-room replays on record (`89a`, `18a` LB, `17a`, `20c`, `87a`, `84b`, `33a`), and four constants (`10c`, `13b`, `73a`, `101a`) were subsequently tightened further by other contributors.*
 
 | Constant | Problem | Verified Bound | Merged PR | Verification Stack | Bundle |
 | :--- | :--- | :--- | :---: | :--- | :--- |
+| **`30a`** | Stanley–Wilf Limit for $\mathrm{Av}(1324)$ (Double-Sided) | $\frac{104561}{10000} = 10.4561 \le C_{30} \le \frac{112501049}{8571860} < 13.12447$ | [#752](https://github.com/teorth/optimizationproblems/pull/752) | Zero-import Lean 4 (`StanleyWilf1324Core.lean`) + zero-float 192-bit C11 & Python (`39` Krawczyk boxes, `19,393` integer CW ineqs, `16` weak-LP intervals, exhaustive $n \le 7$) + `paper.tex` | [`examples/stanley_wilf_1324_30a`](examples/stanley_wilf_1324_30a) |
+| **`13b`** | Lebesgue's 1914 Universal Covering Problem UB | $C_{13b} \le \frac{844091759331}{10^{12}} < 0.84409176$ (non-$D_6$ continuous-rotation reduction, $\sigma=2\arctan(1/74)$) | [#751](https://github.com/teorth/optimizationproblems/pull/751) | Zero-import Lean 4 (`Lebesgue13bCore.lean`, `21/21` zero-axiom theorems) + zero-float C11 `__int128` & Python (`8,913` nodes, `12/12` tampers) + `paper.tex` | [`examples/lebesgue_13b_ub`](examples/lebesgue_13b_ub) |
+| **`20c`** | KLS Constant (Sharp Cheeger–Buser Transfer) | $\psi_\mu^2 \le \frac{8}{\pi} C_P(\mu)$ & $< 2.5195\, C_P(\mu)$ $\implies$ $C_{20c} < 7.9365$ (`[BK2026]`), $< 6.1085$ (`[Du2026-20c]`), $< 5.8989$ (`KLS14`) | [#750](https://github.com/teorth/optimizationproblems/pull/750) | Zero-import Lean 4 (`KlsBuserCore.lean`, $\forall u \ge 1, \Phi_w(u) \ge 1$) + zero-float C11 & Python (`12/12` tampers) + `paper.tex` | [`examples/kls_buser_20c`](examples/kls_buser_20c) |
+| **`17a`** | Diagonal Ramsey Exponential Constant (Erdős #77) | $C_{17} \le \frac{37589}{10000} = 3.7589$ (Track A smooth $\Theta$) & $\le \frac{37604}{10000} = 3.7604$ (Track B $\theta=3/4$) | [#749](https://github.com/teorth/optimizationproblems/pull/749) | **Lean 4.32.1 + Mathlib** (`3,547` lines on `snorin239/RamseyLean`, `19/19` theorems from `SimpleGraph`) + zero-import Lean 4.36.0 (`RamseyAsymCore.lean`) + zero-float C11 & Python + `paper.tex` | [`examples/ramsey_17a_asymmetric`](examples/ramsey_17a_asymmetric) |
+| **`52a`** | Random 3-SAT Satisfiability Threshold LB | $C_{52} \ge \frac{711}{200} = 3.555$ (beats 23-year `3.52` record via 1-Split 2-Pool exact collapse) | [#748](https://github.com/teorth/optimizationproblems/pull/748) | Zero-import Lean 4 (`Sat52aCore.lean`, `561` Perron certs) + directed-rounding C11 ODE + pure-Python stdlib + $n=10^6$ MC + `paper.tex` | [`examples/sat3_52a_pool_split`](examples/sat3_52a_pool_split) |
 | **`101a`** | Erdős Problem #617 (rainbow-avoiding cutoff $R$) | $R \le 2^{112}$ | [#673](https://github.com/teorth/optimizationproblems/pull/673) | Zero-import Lean 4 (`23,133` lines) + exact `Fraction` Python | [`examples/erdos617_cutoff112`](examples/erdos617_cutoff112) |
 | **`5b`** | Erdős Problem #757 ($(4,5)$-set Sidon subset ratio) | $C_{5b} \ge \frac{7}{13} \approx 0.53846$ | [#706](https://github.com/teorth/optimizationproblems/pull/706) | End-to-end Lean 4 project (`lake build`) + exact Python + `paper.tex` | [`examples/erdos757_5b_seven_thirteenths`](examples/erdos757_5b_seven_thirteenths) |
 | **`73a`** | 3D Flatness Constant $\mathrm{Flt}(3)$ & $\mathrm{Flt}_0(3)$ | $\mathrm{Flt}_0(3) \le 3.35$, $\mathrm{Flt}(3) \le \frac{107}{40} + \frac{2}{\sqrt{3}} < 3.82971$ | [#707](https://github.com/teorth/optimizationproblems/pull/707) | Zero-import Lean 4 + exact C & Python verifiers + 15 compressed certificates | [`examples/flatness_3d_73a`](examples/flatness_3d_73a) |
@@ -36,31 +43,19 @@ Every bundle under [`examples/`](examples/) is self-contained and preserves its 
 
 ---
 
-## 2. Newly Verified World-Record Bundles (Submitted to `teorth/optimizationproblems`)
-
-| Constant | Problem | Verified Bound | Verification Stack | Bundle |
-| :--- | :--- | :--- | :--- | :--- |
-| **`52a`** | Random 3-SAT Satisfiability Threshold LB | $C_{52} \ge \frac{711}{200} = 3.555$ (beats 23-year `3.52` record via 1-Split 2-Pool exact collapse) | Zero-import Lean 4 (`Sat52aCore.lean`, `561` Perron certs) + directed-rounding C11 ODE + pure-Python stdlib + $n=10^6$ MC + `paper.tex` | [`examples/sat3_52a_pool_split`](examples/sat3_52a_pool_split) |
-| **`17a`** | Diagonal Ramsey Exponential Constant (Erdős #77) | $C_{17} \le \frac{37589}{10000} = 3.7589$ (Track A smooth $\Theta$) & $\le \frac{37604}{10000} = 3.7604$ (Track B $\theta=3/4$) | **Lean 4.32.1 + Mathlib** (`3,547` lines on `snorin239/RamseyLean`, `19/19` theorems from `SimpleGraph`) + zero-import Lean 4.36.0 (`RamseyAsymCore.lean`) + zero-float C11 & Python + `paper.tex` | [`examples/ramsey_17a_asymmetric`](examples/ramsey_17a_asymmetric) |
-| **`20c`** | KLS Constant (Sharp Cheeger–Buser Transfer) | $\psi_\mu^2 \le \frac{8}{\pi} C_P(\mu)$ & $< 2.5195\, C_P(\mu)$ $\implies$ $C_{20c} < 7.9365$ (`[BK2026]`), $< 6.1085$ (`[Du2026-20c]`), $< 5.8989$ (`KLS14`) | Zero-import Lean 4 (`KlsBuserCore.lean`, $\forall u \ge 1, \Phi_w(u) \ge 1$) + zero-float C11 & Python (`12/12` tampers) + `paper.tex` | [`examples/kls_buser_20c`](examples/kls_buser_20c) |
-| **`13b`** | Lebesgue's 1914 Universal Covering Problem UB | $C_{13b} \le \frac{844091759331}{10^{12}} < 0.84409176$ (non-$D_6$ continuous-rotation reduction, $\sigma=2\arctan(1/74)$) | Zero-import Lean 4 (`Lebesgue13bCore.lean`, `21/21` zero-axiom theorems) + zero-float C11 `__int128` & Python (`8,913` nodes, `12/12` tampers) + `paper.tex` | [`examples/lebesgue_13b_ub`](examples/lebesgue_13b_ub) |
-| **`30a`** | Stanley–Wilf Limit for $\mathrm{Av}(1324)$ (Double-Sided) | $\frac{104561}{10000} = 10.4561 \le C_{30} \le \frac{112501049}{8571860} < 13.12447$ | Zero-import Lean 4 (`StanleyWilf1324Core.lean`) + zero-float 192-bit C11 & Python (`39` Krawczyk boxes, `19,393` integer CW ineqs, `16` weak-LP intervals, exhaustive $n \le 7$) + `paper.tex` | [`examples/stanley_wilf_1324_30a`](examples/stanley_wilf_1324_30a) |
-
----
-
-## 3. Additional Standalone Verified Proofs & Certificates
+## 2. Additional Standalone Verified Proofs & Certificates
 
 | Problem | Verified Result | Verification Stack | Bundle |
 | :--- | :--- | :--- | :--- |
 | **Komlós Discrepancy (`24a`)** | $C_{24} \le 6.9012575 < 6.9013$ (elementary finite-sum proof) | Zero-import Lean 4 (`C24aKomlos.lean`) + exact outward-rounded Python | [`examples/komlos_24a`](examples/komlos_24a) |
-| **Equational Theories (`E9663` / `E36487`)** | Countably infinite magma model (proving both are Austin laws) | Zero-import Lean 4 (`E9663_E36487_InfiniteModel.lean`, `5,290` lines) | [`examples/equational_e9663`](examples/equational_e9663) |
-| **Equational Theories (`E23357` / `E23653`)** | Countably infinite magma model (final open order-5 Austin pair) | Zero-import Lean 4 (`E23357_E23653_InfiniteModel.lean`, `3,229` lines) | [`examples/equational_e23357`](examples/equational_e23357) |
+| **Equational Theories (`E9663` / `E36487`, [#1542](https://github.com/teorth/equational_theories/issues/1542))** | Countably infinite magma model (proving both are Austin laws) | Zero-import Lean 4 (`E9663_E36487_InfiniteModel.lean`, `5,290` lines) | [`examples/equational_e9663`](examples/equational_e9663) |
+| **Equational Theories (`E23357` / `E23653`, [#1546](https://github.com/teorth/equational_theories/issues/1546))** | Countably infinite magma model (final open order-5 Austin pair) | Zero-import Lean 4 (`E23357_E23653_InfiniteModel.lean`, `3,229` lines) | [`examples/equational_e23357`](examples/equational_e23357) |
 | **Equational Theories (Order-5 Finite Obstructions)** | Finite-status structural obstructions for `E23357`, `E20911`, `E17260`, `E23354` | 4 zero-import Lean 4 files (`4,739` lines total) + SAT/Vampire report | [`examples/equational_order5_finite_obstructions`](examples/equational_order5_finite_obstructions) |
 | **Erdős #500 / Turán Tetrahedron $\pi(K_4^{(3)})$** | `M7+`: $\le \frac{44979608298718469}{80640000000000000} \approx 0.55778284$; `M7++`: $\le \frac{780895472174385553481899}{1400000000000000000000000} \approx 0.55778248$ | Exact `__int128` C++ oracle + pure-Python `Fraction` verifiers | [`examples/erdos_500`](examples/erdos_500) |
 
 ---
 
-## 4. Quick Independent Verification
+## 3. Quick Independent Verification
 
 ### Check File Integrity (`SHA256SUMS.txt`)
 ```bash
@@ -97,6 +92,6 @@ python3 examples/erdos_500/verify_m7pp_certificate.py
 
 ## Author & Disclosure
 
-- **Author:** Rahim Iqbal (`@abdulrahimiqbal`)
+- **Author:** Rahim Iqbal (`@abdulrahimiqbal` · [rahimiqbal.com](https://rahimiqbal.com))
 - **AI Assistance:** Proof search, certificate extraction, standalone verifiers, and Lean 4 formalizations were developed with AI assistance and independently verified and audited by the author.
 - **License:** MIT (see individual directory `LICENSE` / attribution notes where upstream datasets such as `examples/erdos_c89a/automorphisms.json` are preserved verbatim).
