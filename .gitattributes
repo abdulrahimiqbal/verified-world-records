@@ -1,0 +1,5 @@
+# Ensure GitHub Linguist indexes Lean 4, Python, and C verifiers under examples/
+examples/** linguist-documentation=false
+examples/**/*.json linguist-generated=true
+examples/**/*.gz linguist-generated=true
+examples/**/*.txt linguist-generated=true

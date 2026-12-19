@@ -1,5 +1,8 @@
 # Verified Mathematical Bounds & World Records
 
+[![Verify Certificates & Lean 4 Proofs](https://github.com/abdulrahimiqbal/verified-world-records/actions/workflows/verify.yml/badge.svg)](https://github.com/abdulrahimiqbal/verified-world-records/actions/workflows/verify.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Standalone **Lean 4** formalizations, exact rational/integer certificates, and zero-float independent verifiers for verified mathematical bounds by Rahim Iqbal (`@abdulrahimiqbal`).
 
 Every bundle under [`examples/`](examples/) is self-contained and preserves its exact directory name (`examples/<bundle>/`) so references from [`teorth/optimizationproblems`](https://github.com/teorth/optimizationproblems) map 1-to-1. All bundled Lean 4 files compile with zero `sorry`, zero `admit`, zero `native_decide`, and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).

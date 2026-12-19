@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Verified Mathematical Bounds & World Records"
+message: "If you use these Lean 4 proofs, exact certificates, or independent verifiers, please cite this repository."
+type: software
+authors:
+  - family-names: Iqbal
+    given-names: Rahim
+    website: "https://rahimiqbal.com"
+repository-code: "https://github.com/abdulrahimiqbal/verified-world-records"
+url: "https://github.com/abdulrahimiqbal/verified-world-records"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-19"
+keywords:
+  - lean4
+  - formal-verification
+  - exact-arithmetic
+  - erdos-problems
+  - mathematical-optimization

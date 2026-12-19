@@ -1,0 +1,63 @@
+name: Verify Certificates & Lean 4 Proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  sha256-integrity:
+    name: SHA-256 Bundle Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify all SHA256SUMS.txt manifests
+        run: |
+          set -euo pipefail
+          count=0
+          for f in examples/*/SHA256SUMS.txt; do
+            echo "Checking $f..."
+            (cd "$(dirname "$f")" && sha256sum -c SHA256SUMS.txt)
+            count=$((count + 1))
+          done
+          echo "Verified $count SHA256SUMS.txt bundles."
+
+  python-verifiers:
+    name: Zero-Float Python Verifiers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run standalone exact Python verifiers
+        run: |
+          set -euo pipefail
+          python3 examples/erdos617_cutoff112/verify_cutoff_112.py
+          python3 examples/ihara_33a/verify_ihara_33a.py
+          python3 examples/ihara_33a/verify_ihara_33a_independent.py
+          python3 examples/pfr_18a_ub_49868/verify_c18a_ub.py --data examples/pfr_18a_ub_49868/c18a_cert.json.gz --self-test --quiet
+          python3 examples/martinet_87a/verify_c84b_bonus.py
+          python3 examples/erdos_500/verify_certificate.py
+          python3 examples/erdos_500/verify_m7pp_certificate.py
+
+  lean4-zero-import:
+    name: Standalone Zero-Import Lean 4 Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Typecheck standalone zero-import Lean 4 proofs
+        run: |
+          set -euo pipefail
+          lean --version
+          lean -DwarningAsError=true examples/pfr_c18/C18LowerBound.lean
+          lean -DwarningAsError=true examples/ihara_33a/C33aIhara.lean
+          lean -DwarningAsError=true examples/c3b_katz_tao/C3bKatzTao.lean
+          lean -DwarningAsError=true examples/flatness_3d_73a/Flt3DCore.lean
+          lean -DwarningAsError=true examples/edit_distance_c91/C91SupermartingaleBridge.lean
+          lean -DwarningAsError=true examples/stanley_wilf_1324_30a/StanleyWilf1324Core.lean
