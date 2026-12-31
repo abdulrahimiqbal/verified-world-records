@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Iqbal
     given-names: Rahim
+    affiliation: "Rolu Labs"
     website: "https://rahimiqbal.com"
 repository-code: "https://github.com/abdulrahimiqbal/verified-world-records"
 url: "https://github.com/abdulrahimiqbal/verified-world-records"
