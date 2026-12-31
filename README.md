@@ -1,5 +1,7 @@
 # Verified Mathematical Bounds & World Records
 
+> **Rolu Labs Research** · Formal Mathematics Catalog: [rolulabs.xyz/research/formal-math](https://rolulabs.xyz/research/formal-math) · Backing 21 merged PRs in [`teorth/optimizationproblems`](https://github.com/teorth/optimizationproblems/pulls?q=is%3Apr+author%3Aabdulrahimiqbal+is%3Amerged)
+
 [![Verify Certificates & Lean 4 Proofs](https://github.com/abdulrahimiqbal/verified-world-records/actions/workflows/verify.yml/badge.svg)](https://github.com/abdulrahimiqbal/verified-world-records/actions/workflows/verify.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
